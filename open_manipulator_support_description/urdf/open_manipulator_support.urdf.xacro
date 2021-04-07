@@ -371,30 +371,21 @@
     </collision>
   </link>
 
+
+<!-- GRIPPER PART -->
+
+
+
 <!-- Joint 7 -->
 	<joint
     name="id_7"
-    type="revolute">
+    type="fixed">
     <origin xyz="0 0 0.039" />
     <parent link="link6" />
     <child link="link7" />
-    <axis xyz="0 0 1" />
-    <limit velocity="2.8" effort="3.1" lower="${-pi}" upper="${pi}" />
   </joint>
 
-  <!-- Transmission 7 --> 
-  <transmission name="tran7">
-    <type>transmission_interface/SimpleTransmission</type>
-    <joint name="id_7">
-      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
-    </joint>
-    <actuator name="motor7">
-      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
-      <mechanicalReduction>1</mechanicalReduction>
-    </actuator>
-  </transmission>
-
-  <!--  Gripper Left--> 
+<!--  Gripper Left--> 
   
 <link name="gripper_l">
     <inertial>
@@ -430,10 +421,22 @@
     <origin xyz="-0.015 0 0.0595" rpy="0 0 ${pi}"/>
     <parent link="link6" />
     <child link="gripper_l" />
-    <axis xyz="1 0 0" />
+    <axis xyz="-1 0 0" />
     <limit velocity="0.1" effort=".1" lower="-.033" upper="0"/>
-    <mimic joint="id_7" multiplier="-0.01" offset="-0.0110133334" /> 
   </joint> 
+
+
+  <!-- Transmission Gripper -->
+  <transmission name="tranGripper_L">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="joint8">
+      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="motorGripper">
+      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+      <mechanicalReduction>1</mechanicalReduction>
+    </actuator>
+  </transmission>
 
 
 <!--  Gripper Right --> 
@@ -469,8 +472,20 @@
     <parent link="link6" />
     <child link="gripper_r" />
     <axis xyz="1 0 0" />
-        <limit velocity="0.1" effort=".1" lower="0" upper=".033"/>
-    <mimic joint="joint8" multiplier="1" offset="0" />
+    <limit velocity="0.1" effort=".1" lower="0" upper=".033"/>
   </joint>
+
+
+  <!-- Transmission Gripper -->
+  <transmission name="tranGripper_R">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="joint9">
+      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="motorGripper">
+      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+      <mechanicalReduction>1</mechanicalReduction>
+    </actuator>
+  </transmission>
 
 </robot>
