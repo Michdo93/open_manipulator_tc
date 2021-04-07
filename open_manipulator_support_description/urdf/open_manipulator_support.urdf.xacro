@@ -10,10 +10,14 @@
   <xacro:include filename="$(find open_manipulator_support_description)/urdf/inertial_properties.xacro" />
 <!-- Import inertial Properties-->
   <xacro:include filename="$(find open_manipulator_support_description)/urdf/mass_properties.xacro" />
+<!-- Import Sensors-->
+  <xacro:include filename="$(find open_manipulator_support_description)/urdf/sensors.xacro" />
+
    
  <!-- World -->
    <link name="world">
    </link>
+
 
 <!-- World fixed joint -->
    <joint name="world_fixed" type="fixed">
@@ -84,6 +88,10 @@
     <axis xyz="0 0 1"/>
     <limit velocity="2.8" effort="3.1" lower="${-1.1*pi}" upper="${0.9*pi}" />
   </joint>
+
+<xacro:BW1092_camera parent="base_link">
+  <origin xyz="1.0 0.0 1.0" rpy="0 0.7 3.14" />
+</xacro:BW1092_camera>
 
 <!-- Transmission 1 -->
   <transmission name="tran1">
