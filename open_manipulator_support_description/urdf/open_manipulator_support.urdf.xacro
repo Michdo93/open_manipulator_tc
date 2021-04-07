@@ -422,7 +422,7 @@
     <parent link="link6" />
     <child link="gripper_l" />
     <axis xyz="-1 0 0" />
-    <limit velocity="0.1" effort=".1" lower="-.033" upper="0"/>
+    <limit velocity="0.1" effort=".1" lower="-0.033" upper="0"/>
   </joint> 
 
 
@@ -471,13 +471,13 @@
     <origin xyz="0.015 0 0.0595" />
     <parent link="link6" />
     <child link="gripper_r" />
-    <axis xyz="1 0 0" />
-    <limit velocity="0.1" effort=".1" lower="0" upper=".033"/>
+    <axis xyz="-1 0 0" />
+    <limit velocity="0.1" effort="0.1" lower="-0.033" upper="0.0"/>
+    <mimic joint="joint8" multiplier="1" offset="0" />
   </joint>
 
-
-  <!-- Transmission Gripper -->
-  <transmission name="tranGripper_R">
+  <!-- MIMIC Transmission Gripper -->
+  <!-- <transmission name="tranGripper_R">
     <type>transmission_interface/SimpleTransmission</type>
     <joint name="joint9">
       <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
@@ -486,6 +486,10 @@
       <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
       <mechanicalReduction>1</mechanicalReduction>
     </actuator>
-  </transmission>
+  </transmission> -->
+
+  <xacro:mimic_joint_plugin_gazebo name_prefix="joint9"
+    parent_joint="joint8" mimic_joint="joint9"
+    has_pid="true" multiplier="1.0" max_effort="10.0" />
 
 </robot>
