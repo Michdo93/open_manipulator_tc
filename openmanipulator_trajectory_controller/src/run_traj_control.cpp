@@ -35,6 +35,8 @@ namespace open_manipulator {
 
   protected:
 
+    void cloudCallback(const sensor_msgs::JointState::ConstPtr& msg);
+
     void start();
     void stop();
 
@@ -45,7 +47,8 @@ namespace open_manipulator {
 
     double _rate;
 
-
+    // ROS subscribers
+    ros::Subscriber _cloudSub;
 
   };
 
@@ -148,10 +151,18 @@ namespace open_manipulator {
     ROS_INFO("End Waypoint");
   }
 
+
+  void ArmTrajController::cloudCallback(const sensor_msgs::JointState::ConstPtr& msg)
+  {
+    ROS_INFO("Joint State name: [%s]", msg->name[0]);    
+  }
+
   void ArmTrajController::run(arm_control_client_Ptr& actionClient)
   {
     ros::Rate loopRate(_rate);
+    double halfPeriod = 0.5*1.0/_rate;
 
+    _cloudSub = _nh.subscribe("/goal_dynamixel_position", 1, &ArmTrajController::cloudCallback, this);
 
     // while(!(actionClient->getState().isDone()) && ros::ok())
     while(ros::ok())
@@ -164,6 +175,10 @@ namespace open_manipulator {
       // Sends the command to start the given trajectory 1s from now
       arm_goal.trajectory.header.stamp = ros::Time::now() + ros::Duration(1.0);
       actionClient->sendGoal(arm_goal);
+
+      //check for subscriber's callbacks
+      _cbQueue.callAvailable(ros::WallDuration(halfPeriod));
+
       loopRate.sleep();
     }
 
@@ -173,6 +188,7 @@ namespace open_manipulator {
   void ArmTrajController::stop()
   {
     ROS_DEBUG("Stopping");
+    _cloudSub.shutdown();
   }
 
 
