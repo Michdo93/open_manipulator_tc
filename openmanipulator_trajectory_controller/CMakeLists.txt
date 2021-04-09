@@ -6,6 +6,7 @@ find_package(catkin REQUIRED COMPONENTS
   actionlib
   control_msgs
   trajectory_msgs
+  sensor_msgs
 )
 
 catkin_package()
