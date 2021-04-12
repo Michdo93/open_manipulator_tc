@@ -15,6 +15,8 @@
 #include <std_msgs/String.h>
 #include <std_msgs/Float64.h>
 
+#include <dynamixel_workbench_msgs/JointCommand.h>
+
 // Our Action interface type for moving TIAGo's head, provided as a typedef for convenience
 typedef actionlib::SimpleActionClient<control_msgs::FollowJointTrajectoryAction> arm_control_client;
 typedef boost::shared_ptr< arm_control_client>  arm_control_client_Ptr;
@@ -35,10 +37,17 @@ namespace open_manipulator {
     void run();
 
     arm_control_client_Ptr ArmClient;
+    sensor_msgs::JointState current_joint_state;
+    
 
   protected:
 
-    void cloudCallback(const sensor_msgs::JointState::ConstPtr& msg);
+    void goalposCallback(const sensor_msgs::JointState::ConstPtr& msg);
+    void jointstatesCallback(const sensor_msgs::JointState::ConstPtr& msg);
+
+    bool jointcommandServiceCallback(dynamixel_workbench_msgs::JointCommand::Request& req, 
+                                    dynamixel_workbench_msgs::JointCommand::Response& res);
+    
 
     void start();
     void stop();
@@ -51,7 +60,12 @@ namespace open_manipulator {
     double _rate;
 
     // ROS subscribers
-    ros::Subscriber _cloudSub;
+    ros::Subscriber _goalposSub;
+    ros::Subscriber _jointstatesSub;
+
+    // Services
+    ros::ServiceServer _joint_command_service;
+    
 
   };
 
@@ -157,7 +171,29 @@ namespace open_manipulator {
   }
 
 
-  void ArmTrajController::cloudCallback(const sensor_msgs::JointState::ConstPtr& msg)
+  
+  void ArmTrajController::jointstatesCallback(const sensor_msgs::JointState::ConstPtr& msg)
+  {
+
+    this->current_joint_state.header = msg->header;
+    this->current_joint_state.name = msg->name;
+    this->current_joint_state.position = msg->position;
+    this->current_joint_state.velocity = msg->velocity;
+    this->current_joint_state.effort = msg->effort;
+
+    // for (auto &names_x :  this->current_joint_state.name) {
+    //   ROS_WARN("Check names_x==%s", names_x.c_str());
+    // }
+
+    // for (auto &pos_x : this->current_joint_state.position) {
+    //   ROS_WARN("Check Pos Values==%f", pos_x);
+    // }
+
+  }
+
+
+
+  void ArmTrajController::goalposCallback(const sensor_msgs::JointState::ConstPtr& msg)
   {
     /**
     std_msgs/Header header
@@ -222,12 +258,45 @@ namespace open_manipulator {
 
   }
 
+  
+  bool ArmTrajController::jointcommandServiceCallback(dynamixel_workbench_msgs::JointCommand::Request &req,
+         dynamixel_workbench_msgs::JointCommand::Response &res)
+  {
+    /**
+    string unit  # rad ( for radians )
+    uint8 id
+    float32 goal_position
+    ---
+    bool result
+
+    Example:
+      joint_cmd_req.unit = "rad"
+      joint_cmd_req.id = 1
+      joint_cmd_req.goal_position = 0.7
+
+    **/
+
+    // create the joint trajectory based on the current joints state and the mod the joint given
+
+    res.result = true;
+    ROS_INFO("request: UNITS=%s, ID=%i, Value=%f", req.unit.c_str(), req.id, req.goal_position);
+    return true;
+  }
+
+
   void ArmTrajController::run()
   {
     ros::Rate loopRate(_rate);
     double halfPeriod = 0.5*1.0/_rate;
 
-    _cloudSub = _nh.subscribe("/goal_dynamixel_position", 1, &ArmTrajController::cloudCallback, this);
+    _goalposSub = _nh.subscribe("/goal_dynamixel_position", 1, &ArmTrajController::goalposCallback, this);
+
+    _jointstatesSub = _nh.subscribe("/joint_states", 1, &ArmTrajController::jointstatesCallback, this);
+
+
+    _joint_command_service = _nh.advertiseService("/joint_command", 
+                                                  &ArmTrajController::jointcommandServiceCallback,
+                                                  this);
 
     // while(!(actionClient->getState().isDone()) && ros::ok())
     while(ros::ok())
@@ -246,7 +315,7 @@ namespace open_manipulator {
   void ArmTrajController::stop()
   {
     ROS_DEBUG("Stopping");
-    _cloudSub.shutdown();
+    _goalposSub.shutdown();
   }
 
 
