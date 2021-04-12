@@ -274,12 +274,89 @@ namespace open_manipulator {
       joint_cmd_req.id = 1
       joint_cmd_req.goal_position = 0.7
 
+    
+    JointSate
+
+    std_msgs/Header header
+      uint32 seq
+      time stamp
+      string frame_id
+    string[] name
+    float64[] position
+    float64[] velocity
+    float64[] effort
+
+
     **/
 
     // create the joint trajectory based on the current joints state and the mod the joint given
 
     res.result = true;
     ROS_INFO("request: UNITS=%s, ID=%i, Value=%f", req.unit.c_str(), req.id, req.goal_position);
+
+
+    // We fill Data
+    control_msgs::FollowJointTrajectoryGoal goal;
+
+    // We get data form JointState variable
+    
+
+
+    ROS_INFO("Start Waypoint");
+
+    // The joint names, which apply to all waypoints
+    for (auto &model_name_x : this->current_joint_state.name) {
+      goal.trajectory.joint_names.push_back(model_name_x.c_str());
+    }
+
+    for (auto &names_x :  goal.trajectory.joint_names) {
+      ROS_WARN("Check names_x==%s", names_x.c_str());
+    }
+
+
+    // Two waypoints in this goal trajectory
+    goal.trajectory.points.resize(1);
+
+    // First trajectory point
+    // Positions
+    int index = 0;
+    int pos_num = 0;
+
+    
+    // Accces to Joint Positions
+    for (auto &value_pos_x : this->current_joint_state.position) {
+      // We check if the Position Number Joint is the one asked for.
+      if ( pos_num == req.id)
+      {
+        // Is so we change the vale from the joint state to the one asked for
+        ROS_WARN("Joint to be changed==%i", pos_num);
+        goal.trajectory.points[index].positions.push_back(req.goal_position);
+      }else{
+        goal.trajectory.points[index].positions.push_back(value_pos_x);
+      }
+      
+      goal.trajectory.points[index].velocities.push_back(1.0);
+      pos_num += 1;
+    }
+
+    for (auto &pos_x : goal.trajectory.points[index].positions) {
+      ROS_WARN("Check Pos Values==%f", pos_x);
+    }
+
+    for (auto &vel_x : goal.trajectory.points[index].velocities) {
+      ROS_WARN("Check Vel Values==%f", vel_x);
+    }
+
+    // To be reached 2 second after starting along the trajectory
+    goal.trajectory.points[index].time_from_start = ros::Duration(2.0);
+
+    ROS_INFO("End Waypoint");
+
+    // Sends the command to start the given trajectory 1s from now
+    goal.trajectory.header.stamp = ros::Time::now() + ros::Duration(1.0);
+    this->ArmClient->sendGoal(goal);
+
+
     return true;
   }
 
