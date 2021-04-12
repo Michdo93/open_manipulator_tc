@@ -12,6 +12,8 @@
 #include <ros/topic.h>
 
 #include <sensor_msgs/JointState.h>
+#include <std_msgs/String.h>
+#include <std_msgs/Float64.h>
 
 // Our Action interface type for moving TIAGo's head, provided as a typedef for convenience
 typedef actionlib::SimpleActionClient<control_msgs::FollowJointTrajectoryAction> arm_control_client;
@@ -30,8 +32,9 @@ namespace open_manipulator {
     void createArmClient(arm_control_client_Ptr& actionClient);
     void waypoints_arm_goal(control_msgs::FollowJointTrajectoryGoal& goal);
 
-    void run(arm_control_client_Ptr& actionClient);
+    void run();
 
+    arm_control_client_Ptr ArmClient;
 
   protected:
 
@@ -56,13 +59,15 @@ namespace open_manipulator {
                                      ros::NodeHandle& pnh):
     _nh(nh),
     _pnh(pnh),
-    _rate(0.2)
+    _rate(5.0)
   {
     _nh.setCallbackQueue(&_cbQueue);
 
     pnh.param<double>("rate", _rate, _rate);
 
     ROS_INFO_STREAM("The node will operate at maximum " << _rate << " Hz");
+
+    this->createArmClient(this->ArmClient);
 
   }
 
@@ -154,10 +159,70 @@ namespace open_manipulator {
 
   void ArmTrajController::cloudCallback(const sensor_msgs::JointState::ConstPtr& msg)
   {
-    ROS_INFO("Joint State name: [%s]", msg->name[0]);    
+    /**
+    std_msgs/Header header
+      uint32 seq
+      time stamp
+      string frame_id
+    string[] name
+    float64[] position
+    float64[] velocity
+    float64[] effort
+
+    **/
+
+    // We fill Data
+    control_msgs::FollowJointTrajectoryGoal goal;
+
+    ROS_INFO("Start Waypoint");
+
+    // The joint names, which apply to all waypoints
+    for (auto &model_name_x : msg->name) {
+      goal.trajectory.joint_names.push_back(model_name_x.c_str());
+    }
+
+    for (auto &names_x :  goal.trajectory.joint_names) {
+      ROS_WARN("Check names_x==%s", names_x.c_str());
+    }
+
+
+    // Two waypoints in this goal trajectory
+    goal.trajectory.points.resize(1);
+
+    // First trajectory point
+    // Positions
+    int index = 0;
+    int pos_num = 0;
+
+    
+    // Accces to Joint Positions
+    for (auto &value_pos_x : msg->position) {
+      goal.trajectory.points[index].positions.push_back(value_pos_x);
+      goal.trajectory.points[index].velocities.push_back(1.0);
+      pos_num += 1;
+    }
+
+    for (auto &pos_x : goal.trajectory.points[index].positions) {
+      ROS_WARN("Check Pos Values==%f", pos_x);
+    }
+
+    for (auto &vel_x : goal.trajectory.points[index].velocities) {
+      ROS_WARN("Check Vel Values==%f", vel_x);
+    }
+
+    // To be reached 2 second after starting along the trajectory
+    goal.trajectory.points[index].time_from_start = ros::Duration(2.0);
+
+    ROS_INFO("End Waypoint");
+
+    // Sends the command to start the given trajectory 1s from now
+    goal.trajectory.header.stamp = ros::Time::now() + ros::Duration(1.0);
+    this->ArmClient->sendGoal(goal);
+
+
   }
 
-  void ArmTrajController::run(arm_control_client_Ptr& actionClient)
+  void ArmTrajController::run()
   {
     ros::Rate loopRate(_rate);
     double halfPeriod = 0.5*1.0/_rate;
@@ -168,13 +233,6 @@ namespace open_manipulator {
     while(ros::ok())
     {
       ROS_INFO("In Run...");
-      // Generates the goal for the TIAGo's arm
-      control_msgs::FollowJointTrajectoryGoal arm_goal;
-      this->waypoints_arm_goal(arm_goal);
-
-      // Sends the command to start the given trajectory 1s from now
-      arm_goal.trajectory.header.stamp = ros::Time::now() + ros::Duration(1.0);
-      actionClient->sendGoal(arm_goal);
 
       //check for subscriber's callbacks
       _cbQueue.callAvailable(ros::WallDuration(halfPeriod));
@@ -210,11 +268,10 @@ int main(int argc, char**argv)
   open_manipulator::ArmTrajController arm_controller_object(nh, pnh);
 
   // Create an arm controller action client to move the TIAGo's arm
-  arm_control_client_Ptr ArmClient;
-  arm_controller_object.createArmClient(ArmClient);
+  arm_controller_object.run();
 
 
-  arm_controller_object.run(ArmClient);
+  
 
   return EXIT_SUCCESS;
 
