@@ -6,7 +6,7 @@
     default="False" />
   <param
     name="robot_description"
-    textfile="$(find assem_urdf10_good)/urdf/assem_urdf10_good.urdf.xacro" />
+    command="cat $(find open_manipulator_support_description)/urdf/open_manipulator_support.urdf.xacro" />
   <param
     name="use_gui"
     value="$(arg gui)" />
@@ -17,10 +17,5 @@
   <node
     name="robot_state_publisher"
     pkg="robot_state_publisher"
-    type="state_publisher" />
-  <node
-    name="rviz"
-    pkg="rviz"
-    type="rviz"
-    args="-d $(find assem_urdf10_good)/urdf.rviz" />
+    type="robot_state_publisher" />
 </launch>
