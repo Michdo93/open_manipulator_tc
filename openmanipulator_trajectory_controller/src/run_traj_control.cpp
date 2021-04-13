@@ -252,7 +252,7 @@ namespace open_manipulator {
     ROS_INFO("End Waypoint");
 
     // Sends the command to start the given trajectory 1s from now
-    goal.trajectory.header.stamp = ros::Time::now() + ros::Duration(1.0);
+    goal.trajectory.header.stamp = ros::Time::now(); // + ros::Duration(1.0);
     this->ArmClient->sendGoal(goal);
 
 
