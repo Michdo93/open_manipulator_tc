@@ -213,8 +213,13 @@ namespace open_manipulator {
     ROS_INFO("Start Waypoint");
 
     // The joint names, which apply to all waypoints
-    for (auto &model_name_x : msg->name) {
-      goal.trajectory.joint_names.push_back(model_name_x.c_str());
+    // for (auto &model_name_x : msg->name) {
+    //   goal.trajectory.joint_names.push_back(model_name_x.c_str());
+    // }
+
+    // We force nly the 6 Joints
+    for (int i = 0; i < 6; i++) {
+      goal.trajectory.joint_names.push_back(msg->name[i].c_str());
     }
 
     for (auto &names_x :  goal.trajectory.joint_names) {
@@ -228,14 +233,20 @@ namespace open_manipulator {
     // First trajectory point
     // Positions
     int index = 0;
-    int pos_num = 0;
+    // int pos_num = 0;
 
     
     // Accces to Joint Positions
-    for (auto &value_pos_x : msg->position) {
-      goal.trajectory.points[index].positions.push_back(value_pos_x);
+    // for (auto &value_pos_x : msg->position) {
+    //   goal.trajectory.points[index].positions.push_back(value_pos_x);
+    //   goal.trajectory.points[index].velocities.push_back(1.0);
+    //   pos_num += 1;
+    // }
+
+    // We force nly the 6 Joints
+    for (int i = 0; i < 6; i++) {
+      goal.trajectory.points[index].positions.push_back(msg->position[i]);
       goal.trajectory.points[index].velocities.push_back(1.0);
-      pos_num += 1;
     }
 
     for (auto &pos_x : goal.trajectory.points[index].positions) {
