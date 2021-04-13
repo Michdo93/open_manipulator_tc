@@ -353,7 +353,7 @@ namespace open_manipulator {
     ROS_INFO("End Waypoint");
 
     // Sends the command to start the given trajectory 1s from now
-    goal.trajectory.header.stamp = ros::Time::now() + ros::Duration(1.0);
+    goal.trajectory.header.stamp = ros::Time::now(); //+ ros::Duration(1.0);
     this->ArmClient->sendGoal(goal);
 
 
@@ -378,7 +378,7 @@ namespace open_manipulator {
     // while(!(actionClient->getState().isDone()) && ros::ok())
     while(ros::ok())
     {
-      ROS_INFO("In Run...");
+      // ROS_INFO("In Run...");
 
       //check for subscriber's callbacks
       _cbQueue.callAvailable(ros::WallDuration(halfPeriod));
