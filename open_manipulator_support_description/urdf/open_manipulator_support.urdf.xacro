@@ -91,7 +91,6 @@
 
 <xacro:BW1092_camera parent="base_link">
   <origin xyz="-0.5 0.5 0.20" rpy="0 0.17 -0.7" />
-  <origin xyz="-0.5 0.5 0.2" rpy="0 0.17 -0.7" />
 </xacro:BW1092_camera>
 
 <!-- Transmission 1 -->
