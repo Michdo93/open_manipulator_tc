@@ -40,13 +40,13 @@
     </inertial>
 	<visual>
 		<geometry>
-        	<mesh filename="package://open_manipulator_support_description/meshes/base_link.STL"/>
+        	<mesh filename="package://open_manipulator_support_description/meshes/base.dae"/>
 		</geometry>
 		<material name="grey"/>
 	</visual>
 	<collision>
       <geometry>
-        <mesh filename="package://open_manipulator_support_description/meshes/base_link.STL" />
+        <mesh filename="package://open_manipulator_support_description/meshes/base.dae" />
       </geometry>
     </collision>
   </link>
