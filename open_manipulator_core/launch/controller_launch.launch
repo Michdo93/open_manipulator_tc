@@ -21,4 +21,12 @@
    
    <node name="dynamixel_action_server" pkg="open_manipulator_core" type="trajectory_server" required="true" output="screen" />
    <node name="gripper_commander" pkg="open_manipulator_core" type="gripper_commander" required="true" output="screen" /> 
+  
+   <!-- Load the URDF into the ROS Parameter Server -->
+   <param name="robot_description"
+    command="$(find xacro)/xacro --inorder '$(find open_manipulator_support_description)/urdf/open_manipulator_support.urdf.xacro'"/>
+   <!-- convert joint states to TF transforms for rviz, etc -->
+   <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher"
+    respawn="false" output="screen">
+   </node>
  </launch>

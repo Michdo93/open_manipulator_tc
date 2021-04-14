@@ -89,10 +89,10 @@
     <limit velocity="2.8" effort="3.1" lower="${-1.1*pi}" upper="${0.9*pi}" />
   </joint>
 
-<xacro:BW1092_camera parent="base_link">
+<!-- <xacro:BW1092_camera parent="base_link">
   <origin xyz="-0.5 0.5 0.20" rpy="0 0.17 -0.7" />
   <origin xyz="-0.5 0.5 0.2" rpy="0 0.17 -0.7" />
-</xacro:BW1092_camera>
+</xacro:BW1092_camera> -->
 
 <!-- Transmission 1 -->
   <transmission name="tran1">
