@@ -19,10 +19,69 @@
    </link>
 
 
-<!-- World fixed joint -->
+<!-- Floor Link -->
+  <link name="floor_link">
+	 <inertial>
+      <mass value="${bl_mass}" />
+      <origin xyz="${bl_cmx} ${bl_cmy} ${bl_cmz}"/>
+      <inertia
+        ixx="${bl_ixx}"
+        ixy="${bl_ixy}"
+        ixz="${bl_ixz}"
+        iyy="${bl_iyy}"
+        iyz="${bl_iyz}"
+        izz="${bl_izz}" />
+    </inertial>
+	<visual>
+		<geometry>
+        	<mesh filename="package://realrobotlab/models/robotarm_floor_v1/meshes/robotarm_floor_v1.dae"/>
+		</geometry>
+	</visual>
+	<collision>
+      <geometry>
+          <mesh filename="package://realrobotlab/models/robotarm_floor_v1/meshes/robotarm_floor_v1.dae"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- World fixed joint -->
    <joint name="world_fixed" type="fixed">
      <parent link="world"/>
-     <child link="base_link"/>
+     <child link="floor_link"/>
+   </joint>
+
+
+<!-- Base Plate Link -->
+  <link name="base_plate_link">
+	 <inertial>
+      <mass value="${bl_mass}" />
+      <origin xyz="${bl_cmx} ${bl_cmy} ${bl_cmz}"/>
+      <inertia
+        ixx="${bl_ixx}"
+        ixy="${bl_ixy}"
+        ixz="${bl_ixz}"
+        iyy="${bl_iyy}"
+        iyz="${bl_iyz}"
+        izz="${bl_izz}" />
+    </inertial>
+	<visual>
+		<geometry>
+        	<mesh filename="package://open_manipulator_support_description/meshes/base_plate.stl"/>
+		</geometry>
+	</visual>
+	<collision>
+      <geometry>
+          <mesh filename="package://open_manipulator_support_description/meshes/base_plate.stl"/>
+      </geometry>
+    </collision>
+  </link>
+
+
+  <!-- World fixed joint -->
+   <joint name="base_plate_fixed" type="fixed">
+      <origin rpy="0 0 -1.57" xyz="0 0 0"/>
+      <parent link="floor_link"/>
+      <child link="base_plate_link"/>
    </joint>
 
 <!-- Base Link -->
@@ -42,7 +101,7 @@
 		<geometry>
         	<mesh filename="package://open_manipulator_support_description/meshes/base_link.STL"/>
 		</geometry>
-		<material name="grey"/>
+    <material name="white"/>
 	</visual>
 	<collision>
       <geometry>
@@ -50,6 +109,14 @@
       </geometry>
     </collision>
   </link>
+
+
+    <!-- World fixed joint -->
+   <joint name="base_fixed" type="fixed">
+      <origin rpy="0 0 0" xyz="0 0 0.014"/>
+      <parent link="base_plate_link"/>
+      <child link="base_link"/>
+   </joint>
 
 
 <!-- Link 1 --> 
