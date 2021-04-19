@@ -16,6 +16,28 @@
    
  <!-- World -->
    <link name="world">
+   	 <inertial>
+      <mass value="${bl_mass}" />
+      <origin xyz="${bl_cmx} ${bl_cmy} ${bl_cmz}"/>
+      <inertia
+        ixx="${bl_ixx}"
+        ixy="${bl_ixy}"
+        ixz="${bl_ixz}"
+        iyy="${bl_iyy}"
+        iyz="${bl_iyz}"
+        izz="${bl_izz}" />
+    </inertial>
+	<visual>
+		<geometry>
+        	<mesh filename="package://open_manipulator_support_description/meshes/floor_cube.stl"/>
+		</geometry>
+		<material name="grey"/>
+	</visual>
+	<collision>
+      <geometry>
+        <mesh filename="package://open_manipulator_support_description/meshes/floor_cube.stl" />
+      </geometry>
+    </collision>
    </link>
 
 
