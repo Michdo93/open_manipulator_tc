@@ -68,6 +68,7 @@
 		<geometry>
         	<mesh filename="package://open_manipulator_support_description/meshes/base_plate.stl"/>
 		</geometry>
+    <material name="white"/>
 	</visual>
 	<collision>
       <geometry>
@@ -101,7 +102,7 @@
 		<geometry>
         	<mesh filename="package://open_manipulator_support_description/meshes/base_link.STL"/>
 		</geometry>
-    <material name="white"/>
+    <material name="grey"/>
 	</visual>
 	<collision>
       <geometry>
