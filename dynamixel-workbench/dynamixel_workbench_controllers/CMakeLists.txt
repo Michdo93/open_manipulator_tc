@@ -16,6 +16,9 @@ find_package(catkin REQUIRED COMPONENTS
   geometry_msgs
   dynamixel_workbench_msgs
   dynamixel_workbench_toolbox
+  moveit_core
+  moveit_ros_planning
+  moveit_ros_planning_interface
 )
 
 ################################################################################
@@ -50,6 +53,11 @@ add_executable(position_control src/position_control.cpp)
 add_dependencies(position_control ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
 target_link_libraries(position_control ${catkin_LIBRARIES})
 
+## Added by RDaneelOlivaw To give moveit validation to joint commands sent
+add_executable(moveit_position_control src/position_control.cpp)
+add_dependencies(moveit_position_control ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
+target_link_libraries(moveit_position_control ${catkin_LIBRARIES})
+
 add_executable(velocity_control src/velocity_control.cpp)
 add_dependencies(velocity_control ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
 target_link_libraries(velocity_control ${catkin_LIBRARIES})
@@ -65,7 +73,7 @@ target_link_libraries(torque_control ${catkin_LIBRARIES})
 #################################################################################
 ## Install
 #################################################################################
-install(TARGETS position_control velocity_control multi_port torque_control
+install(TARGETS position_control moveit_position_control velocity_control multi_port torque_control
   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
 )
 
