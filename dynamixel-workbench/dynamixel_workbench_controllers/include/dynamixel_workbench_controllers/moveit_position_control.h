@@ -78,7 +78,7 @@ class MoveitPositionControl
  private:
   void initMsg();
 
-  void initMoveitPlanner(const std::string &move_group_name)
+  void initMoveitPlanner(const std::string &move_group_name);
   void initPublisher();
   void initSubscriber();
   void dynamixelStatePublish();
