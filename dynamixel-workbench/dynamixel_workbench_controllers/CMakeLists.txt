@@ -54,7 +54,7 @@ add_dependencies(position_control ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_E
 target_link_libraries(position_control ${catkin_LIBRARIES})
 
 ## Added by RDaneelOlivaw To give moveit validation to joint commands sent
-add_executable(moveit_position_control src/position_control.cpp)
+add_executable(moveit_position_control src/moveit_position_control.cpp)
 add_dependencies(moveit_position_control ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
 target_link_libraries(moveit_position_control ${catkin_LIBRARIES})
 
