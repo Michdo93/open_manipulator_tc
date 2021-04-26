@@ -63,6 +63,8 @@ class MoveitPositionControl
   uint8_t dxl_id_[16];
   uint8_t dxl_cnt_;
 
+  bool join_states_published_once;
+
  public:
   MoveitPositionControl();
   ~MoveitPositionControl();
