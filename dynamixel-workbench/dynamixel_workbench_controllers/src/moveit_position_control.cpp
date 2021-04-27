@@ -29,23 +29,23 @@ MoveitPositionControl::MoveitPositionControl()
   uint32_t profile_velocity     = node_handle_.param<int>("profile_velocity", 200);
   uint32_t profile_acceleration = node_handle_.param<int>("profile_acceleration", 50);
 
-  // dxl_wb_ = new DynamixelWorkbench;
+  dxl_wb_ = new DynamixelWorkbench;
 
-  // dxl_wb_->begin(device_name.c_str(), dxl_baud_rate);
+  dxl_wb_->begin(device_name.c_str(), dxl_baud_rate);
   
-  // if (dxl_wb_->scan(dxl_id_, &dxl_cnt_, scan_range) != true)
-  // {
-  //   ROS_ERROR("Not found Motors, Please check scan range or baud rate");
-  //   ros::shutdown();
-  //   return;
-  // }
+  if (dxl_wb_->scan(dxl_id_, &dxl_cnt_, scan_range) != true)
+  {
+    ROS_ERROR("Not found Motors, Please check scan range or baud rate");
+    ros::shutdown();
+    return;
+  }
 
-  // initMsg();
+  initMsg();
 
-  // for (int index = 0; index < dxl_cnt_; index++)
-  //   dxl_wb_->jointMode(dxl_id_[index], profile_velocity, profile_acceleration);
+  for (int index = 0; index < dxl_cnt_; index++)
+    dxl_wb_->jointMode(dxl_id_[index], profile_velocity, profile_acceleration);
 
-  // dxl_wb_->addSyncWrite("Goal_Position");
+  dxl_wb_->addSyncWrite("Goal_Position");
   printf("  initPublisher             \n");
   initPublisher();
   printf("  initSubscriber             \n");
@@ -133,24 +133,14 @@ void MoveitPositionControl::dynamixelStatePublish()
 
   for (int index = 0; index < dxl_cnt_; index++)
   {
-    // dynamixel_state[index].model_name          = std::string(dxl_wb_->getModelName(dxl_id_[index]));
-    // dynamixel_state[index].id                  = dxl_id_[index];
-    // dynamixel_state[index].torque_enable       = dxl_wb_->itemRead(dxl_id_[index], "Torque_Enable");
-    // dynamixel_state[index].present_position    = dxl_wb_->itemRead(dxl_id_[index], "Present_Position");
-    // dynamixel_state[index].present_velocity    = dxl_wb_->itemRead(dxl_id_[index], "Present_Velocity");
-    // dynamixel_state[index].goal_position       = dxl_wb_->itemRead(dxl_id_[index], "Goal_Position");
-    // dynamixel_state[index].goal_velocity       = dxl_wb_->itemRead(dxl_id_[index], "Goal_Velocity");
-    // dynamixel_state[index].moving              = dxl_wb_->itemRead(dxl_id_[index], "Moving");
-
-    // TODO: Dummy Values
-    dynamixel_state[index].model_name          = "open_manipulator_robox";
-    dynamixel_state[index].id                  = 1;
-    dynamixel_state[index].torque_enable       = 1;
-    dynamixel_state[index].present_position    = 0;
-    dynamixel_state[index].present_velocity    = 0;
-    dynamixel_state[index].goal_position       = 0;
-    dynamixel_state[index].goal_velocity       = 0;
-    dynamixel_state[index].moving              = 1;
+    dynamixel_state[index].model_name          = std::string(dxl_wb_->getModelName(dxl_id_[index]));
+    dynamixel_state[index].id                  = dxl_id_[index];
+    dynamixel_state[index].torque_enable       = dxl_wb_->itemRead(dxl_id_[index], "Torque_Enable");
+    dynamixel_state[index].present_position    = dxl_wb_->itemRead(dxl_id_[index], "Present_Position");
+    dynamixel_state[index].present_velocity    = dxl_wb_->itemRead(dxl_id_[index], "Present_Velocity");
+    dynamixel_state[index].goal_position       = dxl_wb_->itemRead(dxl_id_[index], "Goal_Position");
+    dynamixel_state[index].goal_velocity       = dxl_wb_->itemRead(dxl_id_[index], "Goal_Velocity");
+    dynamixel_state[index].moving              = dxl_wb_->itemRead(dxl_id_[index], "Moving");
 
     dynamixel_state_list.dynamixel_state.push_back(dynamixel_state[index]);
   }
@@ -159,41 +149,29 @@ void MoveitPositionControl::dynamixelStatePublish()
 
 void MoveitPositionControl::jointStatePublish()
 {
-  // int32_t present_position[dxl_cnt_] = {0, };
+  int32_t present_position[dxl_cnt_] = {0, };
 
-  // for (int index = 0; index < dxl_cnt_; index++)
-  //   present_position[index] = dxl_wb_->itemRead(dxl_id_[index], "Present_Position");
+  for (int index = 0; index < dxl_cnt_; index++)
+    present_position[index] = dxl_wb_->itemRead(dxl_id_[index], "Present_Position");
 
-  // int32_t present_velocity[dxl_cnt_] = {0, };
+  int32_t present_velocity[dxl_cnt_] = {0, };
 
-  // for (int index = 0; index < dxl_cnt_; index++)
-  //   present_velocity[index] = dxl_wb_->itemRead(dxl_id_[index], "Present_Velocity");
+  for (int index = 0; index < dxl_cnt_; index++)
+    present_velocity[index] = dxl_wb_->itemRead(dxl_id_[index], "Present_Velocity");
 
   sensor_msgs::JointState dynamixel_;
   dynamixel_.header.stamp = ros::Time::now();
 
-  // for (int index = 0; index < dxl_cnt_; index++)
-  // {
-  //   std::stringstream id_num;
-  //   id_num << "id_" << (int)(dxl_id_[index]);
-
-  //   dynamixel_.name.push_back(id_num.str());
-
-  //   dynamixel_.position.push_back(dxl_wb_->convertValue2Radian(dxl_id_[index], present_position[index]));
-  //   dynamixel_.velocity.push_back(dxl_wb_->convertValue2Velocity(dxl_id_[index], present_velocity[index]));
-  // }
-
-  for (int index = 1; index < 8; index++)
+  for (int index = 0; index < dxl_cnt_; index++)
   {
     std::stringstream id_num;
-    id_num << "id_" << (int)(index);
+    id_num << "id_" << (int)(dxl_id_[index]);
 
     dynamixel_.name.push_back(id_num.str());
 
-    dynamixel_.position.push_back(0);
-    dynamixel_.velocity.push_back(0);
+    dynamixel_.position.push_back(dxl_wb_->convertValue2Radian(dxl_id_[index], present_position[index]));
+    dynamixel_.velocity.push_back(dxl_wb_->convertValue2Velocity(dxl_id_[index], present_velocity[index]));
   }
-
 
   joint_states_pub_.publish(dynamixel_);
 }
@@ -238,13 +216,19 @@ void MoveitPositionControl::goalJointPositionCallback(const sensor_msgs::JointSt
   printf("  spinner start            \n");
   spinner.start();
 
+  double goal_position[dxl_cnt_] = {0.0, };
 
-  const int JOINT_ARM_NUM = 7;
-  double goal_position[JOINT_ARM_NUM] = {0.0, };
-
-  printf("  for get position callback             \n");
-  for (int index = 0; index < JOINT_ARM_NUM; index++)
+  for (int index = 0; index < dxl_cnt_; index++)
     goal_position[index] = msg->position.at(index);
+
+  // TODO: Simulation version
+  // const int JOINT_ARM_NUM = 7;
+  // double goal_position[JOINT_ARM_NUM] = {0.0, };
+
+  // printf("  for get position callback             \n");
+  // for (int index = 0; index < JOINT_ARM_NUM; index++)
+  //   goal_position[index] = msg->position.at(index);
+  // TODO: Simulation version END
 
   // We need to validate that the joint positions are valid in moveitplanner
 
@@ -277,14 +261,14 @@ void MoveitPositionControl::goalJointPositionCallback(const sensor_msgs::JointSt
   if (this->success){
     ROS_ERROR("Joints given are OK, sending to ARM");
 
-    // int32_t goal_dxl_position[dxl_cnt_] = {0, };
+    int32_t goal_dxl_position[dxl_cnt_] = {0, };
 
-    // for (int index = 0; index < dxl_cnt_; index++)
-    // {
-    //   goal_dxl_position[index] = dxl_wb_->convertRadian2Value(dxl_id_[index], goal_position[index]);
-    // }
+    for (int index = 0; index < dxl_cnt_; index++)
+    {
+      goal_dxl_position[index] = dxl_wb_->convertRadian2Value(dxl_id_[index], goal_position[index]);
+    }
 
-    // dxl_wb_->syncWrite("Goal_Position", goal_dxl_position);
+    dxl_wb_->syncWrite("Goal_Position", goal_dxl_position);
 
   }else{
     ROS_ERROR("Joints given are DANGEROUS, not sending to ARM");
@@ -302,7 +286,6 @@ int main(int argc, char **argv)
   ros::init(argc, argv, "moveit_position_control");
   MoveitPositionControl pos_ctrl;
 
-  // ros::Rate loop_rate(250);
   ros::Rate loop_rate(250);
 
   printf("  Start FOR loop main             \n");
