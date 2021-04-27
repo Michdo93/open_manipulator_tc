@@ -25,8 +25,8 @@
    <node name="gripper_commander" pkg="open_manipulator_core" type="gripper_commander" required="true" output="screen" />
 
    <!-- Launch moveit -->
-  <!-- <include file="$(find dynamixel_workbench_controllers)/launch/start_moveit_system.launch">
-  </include> -->
+  <include file="$(find dynamixel_workbench_controllers)/launch/start_moveit_system.launch">
+  </include>
   </group>
 
  </launch>
