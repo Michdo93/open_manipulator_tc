@@ -1,4 +1,6 @@
 <launch>
+
+ <group ns="safe">
    <arg name="device_name"                default="/dev/ttyUSB0"/>
    <arg name="baud_rate"                  default="3000000"/>
    <arg name="latency_timer"              default="1"/>
@@ -19,12 +21,12 @@
    <node name="moveit_position_control" pkg="dynamixel_workbench_controllers" type="moveit_position_control" required="true" output="screen"/>
    
 
-   <!-- <node name="dynamixel_action_server" pkg="open_manipulator_core" type="trajectory_server" required="true" output="screen" /> -->
-   <!-- <node name="gripper_commander" pkg="open_manipulator_core" type="gripper_commander" required="true" output="screen" /> -->
+   <node name="dynamixel_action_server" pkg="open_manipulator_core" type="trajectory_server" required="true" output="screen" />
+   <node name="gripper_commander" pkg="open_manipulator_core" type="gripper_commander" required="true" output="screen" />
 
    <!-- Launch moveit -->
   <!-- <include file="$(find dynamixel_workbench_controllers)/launch/start_moveit_system.launch">
   </include> -->
-
+  </group>
 
  </launch>
