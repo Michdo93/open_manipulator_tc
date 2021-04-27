@@ -1,6 +1,5 @@
 <launch>
 
-  <group ns="safe">
 
     <rosparam command="load" file="$(find openmanipulator_safe_moveit)/config/joint_names.yaml"/>
 
@@ -20,6 +19,5 @@
     <!-- <include file="$(find my_moveit_planner)/launch/move_group_interface_tutorial.launch">
     </include> -->
 
-  </group>
 
 </launch>
