@@ -350,7 +350,7 @@ int main(int argc, char **argv)
     // printf("  pos_ctrl.controlLoop             \n");
     pos_ctrl.controlLoop();
     // printf("  ros::spinOnce             \n");
-    // ros::spinOnce();
+    ros::spinOnce();
     // printf("  loop_rate.sleep            \n");
     loop_rate.sleep();
   }
