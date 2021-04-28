@@ -173,6 +173,19 @@ void MoveitPositionControl::jointStatePublish()
     dynamixel_.velocity.push_back(dxl_wb_->convertValue2Velocity(dxl_id_[index], present_velocity[index]));
   }
 
+  // We publish the gripper position joints to be compliant with the moveit package
+  for (int index = 8; index < 10; index++)
+  {
+    std::stringstream id_num;
+    id_num << "joint" << (int)(index);
+
+    dynamixel_.name.push_back(id_num.str());
+
+    // False values not important
+    dynamixel_.position.push_back(-0.0110133334);
+    dynamixel_.velocity.push_back(0.0);
+  }
+
   joint_states_pub_.publish(dynamixel_);
 }
 
