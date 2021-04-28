@@ -85,8 +85,8 @@ void MoveitPositionControl::initMoveitPlanner(const std::string &move_group_name
 {
   // ROS spinning must be running for the MoveGroupInterface to get information
   // about the robot's state.
-  // ros::AsyncSpinner spinner(1);
-  // spinner.start();
+  ros::AsyncSpinner spinner(1);
+  spinner.start();
 
 
   //Now DEFINE your pointer to MoveGroupInterface object
@@ -107,7 +107,7 @@ void MoveitPositionControl::initMoveitPlanner(const std::string &move_group_name
   
   this->success = (this->move_group_ptr_->plan(this->my_plan) == moveit::planning_interface::MoveItErrorCode::SUCCESS);
 
-  // spinner.stop();
+  spinner.stop();
 }
 
 void MoveitPositionControl::initPublisher()
@@ -224,10 +224,10 @@ bool MoveitPositionControl::jointCommandMsgCallback(dynamixel_workbench_msgs::Jo
 
 void MoveitPositionControl::goalJointPositionCallback(const sensor_msgs::JointState::ConstPtr &msg)
 {
-  // printf("  spinner             \n");
-  // ros::AsyncSpinner spinner(1);
-  // printf("  spinner start            \n");
-  // spinner.start();
+  printf("  spinner             \n");
+  ros::AsyncSpinner spinner(1);
+  printf("  spinner start            \n");
+  spinner.start();
 
   double goal_position[dxl_cnt_] = {0.0, };
 
@@ -321,9 +321,9 @@ void MoveitPositionControl::goalJointPositionCallback(const sensor_msgs::JointSt
 
   
 
-  // printf("  spinner stop             \n");
-  // spinner.stop();
-  // printf("  spnner stop END             \n");
+  printf("  spinner stop             \n");
+  spinner.stop();
+  printf("  spnner stop END             \n");
   
 }
 
@@ -333,15 +333,15 @@ int main(int argc, char **argv)
   ros::init(argc, argv, "moveit_position_control");
   MoveitPositionControl pos_ctrl;
 
-  ros::AsyncSpinner spinner(0);
-	spinner.start();
+  // ros::AsyncSpinner spinner(0);
+	// spinner.start();
 
   pos_ctrl.controlLoop();
 
   pos_ctrl.initMoveitPlanner("arm");
   printf("  END INIT             \n");
 
-  ros::Rate loop_rate(10);
+  ros::Rate loop_rate(250);
 
   printf("  Start FOR loop main             \n");
   while (ros::ok())
@@ -349,14 +349,14 @@ int main(int argc, char **argv)
     // printf("  pos_ctrl.controlLoop             \n");
     pos_ctrl.controlLoop();
     // printf("  ros::spinOnce             \n");
-    // ros::spinOnce();
+    ros::spinOnce();
     // printf("  loop_rate.sleep            \n");
     loop_rate.sleep();
   }
 
-  printf("  spinner stop             \n");
-  spinner.stop();
-  printf("  spnner stop END             \n");
+  // printf("  spinner stop             \n");
+  // spinner.stop();
+  // printf("  spnner stop END             \n");
 
   return 0;
 }
