@@ -191,11 +191,11 @@ void MoveitPositionControl::jointStatePublish()
 
 void MoveitPositionControl::controlLoop()
 {
-  // printf("  dynamixelStatePublish             \n");
+  printf("  dynamixelStatePublish             \n");
   dynamixelStatePublish();
-  // printf("  jointStatePublish             \n");
+  printf("  jointStatePublish             \n");
   jointStatePublish();
-  // printf("  controlLoop END             \n");
+  printf("  controlLoop END             \n");
 }
 
 bool MoveitPositionControl::jointCommandMsgCallback(dynamixel_workbench_msgs::JointCommand::Request &req,
@@ -338,7 +338,7 @@ int main(int argc, char **argv)
 
   pos_ctrl.controlLoop();
 
-  pos_ctrl.initMoveitPlanner("arm");
+  // pos_ctrl.initMoveitPlanner("arm");
   printf("  END INIT             \n");
 
   ros::Rate loop_rate(10);
