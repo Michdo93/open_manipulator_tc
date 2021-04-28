@@ -85,8 +85,8 @@ void MoveitPositionControl::initMoveitPlanner(const std::string &move_group_name
 {
   // ROS spinning must be running for the MoveGroupInterface to get information
   // about the robot's state.
-  ros::AsyncSpinner spinner(1);
-  spinner.start();
+  // ros::AsyncSpinner spinner(1);
+  // spinner.start();
 
 
   //Now DEFINE your pointer to MoveGroupInterface object
@@ -107,7 +107,7 @@ void MoveitPositionControl::initMoveitPlanner(const std::string &move_group_name
   
   this->success = (this->move_group_ptr_->plan(this->my_plan) == moveit::planning_interface::MoveItErrorCode::SUCCESS);
 
-  spinner.stop();
+  // spinner.stop();
 }
 
 void MoveitPositionControl::initPublisher()
