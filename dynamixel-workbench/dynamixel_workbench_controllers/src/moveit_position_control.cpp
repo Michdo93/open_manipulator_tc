@@ -247,15 +247,23 @@ void MoveitPositionControl::goalJointPositionCallback(const sensor_msgs::JointSt
       std::vector<double> joint_group_positions;
       printf("  copyJointGroupPositions            \n");
       current_state->copyJointGroupPositions(this->joint_model_group, joint_group_positions);
+      printf("  END copyJointGroupPositions            \n");
 
 
       // Now, let's modify one of the joints
+      printf("  Transfer data 0           \n");
       joint_group_positions[0] = goal_position[0];
+      printf("  Transfer data 1           \n");
       joint_group_positions[1] = goal_position[1];
+      printf("  Transfer data 2           \n");
       joint_group_positions[2] = goal_position[2];
+      printf("  Transfer data 3           \n");
       joint_group_positions[3] = goal_position[3];
+      printf("  Transfer data 4           \n");
       joint_group_positions[4] = goal_position[4];
+      printf("  Transfer data 5           \n");
       joint_group_positions[5] = goal_position[5];
+      printf("  Transfer data 6           \n");
       joint_group_positions[6] = goal_position[6];
       printf("  setJointValueTarget            \n");
       this->move_group_ptr_->setJointValueTarget(joint_group_positions);
