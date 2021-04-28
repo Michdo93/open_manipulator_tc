@@ -193,9 +193,9 @@ void MoveitPositionControl::controlLoop()
 {
   // printf("  dynamixelStatePublish             \n");
   // dynamixelStatePublish();
-  printf("  jointStatePublish             \n");
+  // printf("  jointStatePublish             \n");
   jointStatePublish();
-  printf("  controlLoop END             \n");
+  // printf("  controlLoop END             \n");
 }
 
 bool MoveitPositionControl::jointCommandMsgCallback(dynamixel_workbench_msgs::JointCommand::Request &req,
