@@ -91,22 +91,22 @@ void MoveitPositionControl::initMoveitPlanner(const std::string &move_group_name
 
 
   //Now DEFINE your pointer to MoveGroupInterface object
-  this->move_group_ptr_ = new moveit::planning_interface::MoveGroupInterface(move_group_name);
+  // this->move_group_ptr_ = new moveit::planning_interface::MoveGroupInterface(move_group_name);
   
-  this->joint_model_group = this->move_group_ptr_->getCurrentState()->getJointModelGroup(move_group_name);
+  // this->joint_model_group = this->move_group_ptr_->getCurrentState()->getJointModelGroup(move_group_name);
 
-  // Getting Basic Information
-  // ^^^^^^^^^^^^^^^^^^^^^^^^^
-  ROS_INFO("Planning frame: %s", this->move_group_ptr_->getPlanningFrame().c_str());
-  // We can also print the name of the end-effector link for this group.
-  ROS_INFO("End effector link: %s", this->move_group_ptr_->getEndEffectorLink().c_str());
-  // We can get a list of all the groups in the robot:
-  ROS_INFO("Available Planning Groups:");
-  std::copy(this->move_group_ptr_->getJointModelGroupNames().begin(),
-            this->move_group_ptr_->getJointModelGroupNames().end(), std::ostream_iterator<std::string>(std::cout, ", "));
+  // // Getting Basic Information
+  // // ^^^^^^^^^^^^^^^^^^^^^^^^^
+  // ROS_INFO("Planning frame: %s", this->move_group_ptr_->getPlanningFrame().c_str());
+  // // We can also print the name of the end-effector link for this group.
+  // ROS_INFO("End effector link: %s", this->move_group_ptr_->getEndEffectorLink().c_str());
+  // // We can get a list of all the groups in the robot:
+  // ROS_INFO("Available Planning Groups:");
+  // std::copy(this->move_group_ptr_->getJointModelGroupNames().begin(),
+  //           this->move_group_ptr_->getJointModelGroupNames().end(), std::ostream_iterator<std::string>(std::cout, ", "));
 
   
-  this->success = (this->move_group_ptr_->plan(this->my_plan) == moveit::planning_interface::MoveItErrorCode::SUCCESS);
+  // this->success = (this->move_group_ptr_->plan(this->my_plan) == moveit::planning_interface::MoveItErrorCode::SUCCESS);
 
   // spinner.stop();
 }

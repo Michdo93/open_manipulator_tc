@@ -75,10 +75,10 @@ class MoveitPositionControl
   void initMoveitPlanner(const std::string &move_group_name);
 
   //DECLARE the pointer
-  moveit::planning_interface::MoveGroupInterface *move_group_ptr_;
-  moveit::planning_interface::PlanningSceneInterface planning_scene_interface;
-  const moveit::core::JointModelGroup* joint_model_group;
-  moveit::planning_interface::MoveGroupInterface::Plan my_plan;
+  // moveit::planning_interface::MoveGroupInterface *move_group_ptr_;
+  // moveit::planning_interface::PlanningSceneInterface planning_scene_interface;
+  // const moveit::core::JointModelGroup* joint_model_group;
+  // moveit::planning_interface::MoveGroupInterface::Plan my_plan;
   bool success;
   ros::AsyncSpinner spinner;
 
