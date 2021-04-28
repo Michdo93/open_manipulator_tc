@@ -72,6 +72,7 @@ class MoveitPositionControl
   MoveitPositionControl();
   ~MoveitPositionControl();
   void controlLoop(void);
+  void initMoveitPlanner(const std::string &move_group_name);
 
   //DECLARE the pointer
   moveit::planning_interface::MoveGroupInterface *move_group_ptr_;
@@ -83,7 +84,7 @@ class MoveitPositionControl
  private:
   void initMsg();
 
-  void initMoveitPlanner(const std::string &move_group_name);
+
   void initPublisher();
   void initSubscriber();
   void dynamixelStatePublish();
