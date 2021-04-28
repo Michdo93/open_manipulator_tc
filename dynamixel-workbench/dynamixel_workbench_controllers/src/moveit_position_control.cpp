@@ -218,6 +218,7 @@ void MoveitPositionControl::goalJointPositionCallback(const sensor_msgs::JointSt
 
   double goal_position[dxl_cnt_] = {0.0, };
 
+  printf("  Start For message gen            \n");
   for (int index = 0; index < dxl_cnt_; index++)
     goal_position[index] = msg->position.at(index);
 
@@ -231,17 +232,20 @@ void MoveitPositionControl::goalJointPositionCallback(const sensor_msgs::JointSt
   // TODO: Simulation version END
 
   // We need to validate that the joint positions are valid in moveitplanner
-
+  printf("  Start Try            \n");
   try
   {
       // Planning to a joint-space goal
       // ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
       // To start, we'll create an pointer that references the current robot's state.
       // RobotState is the object that contains all the current position/velocity/acceleration data.
+      printf("  Start Get Current State            \n");
       moveit::core::RobotStatePtr current_state = this->move_group_ptr_->getCurrentState();
+      printf("  END Get Current State            \n");
       //
       // Next get the current set of joint values for the group.
       std::vector<double> joint_group_positions;
+      printf("  copyJointGroupPositions            \n");
       current_state->copyJointGroupPositions(this->joint_model_group, joint_group_positions);
 
 
@@ -253,6 +257,7 @@ void MoveitPositionControl::goalJointPositionCallback(const sensor_msgs::JointSt
       joint_group_positions[4] = goal_position[4];
       joint_group_positions[5] = goal_position[5];
       joint_group_positions[6] = goal_position[6];
+      printf("  setJointValueTarget            \n");
       this->move_group_ptr_->setJointValueTarget(joint_group_positions);
 
       printf("  Planning start             \n");
