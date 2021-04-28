@@ -232,47 +232,68 @@ void MoveitPositionControl::goalJointPositionCallback(const sensor_msgs::JointSt
 
   // We need to validate that the joint positions are valid in moveitplanner
 
-  // Planning to a joint-space goal
-  // ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  // To start, we'll create an pointer that references the current robot's state.
-  // RobotState is the object that contains all the current position/velocity/acceleration data.
-  moveit::core::RobotStatePtr current_state = this->move_group_ptr_->getCurrentState();
-  //
-  // Next get the current set of joint values for the group.
-  std::vector<double> joint_group_positions;
-  current_state->copyJointGroupPositions(this->joint_model_group, joint_group_positions);
+  try
+  {
+      // Planning to a joint-space goal
+      // ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      // To start, we'll create an pointer that references the current robot's state.
+      // RobotState is the object that contains all the current position/velocity/acceleration data.
+      moveit::core::RobotStatePtr current_state = this->move_group_ptr_->getCurrentState();
+      //
+      // Next get the current set of joint values for the group.
+      std::vector<double> joint_group_positions;
+      current_state->copyJointGroupPositions(this->joint_model_group, joint_group_positions);
 
 
-  // Now, let's modify one of the joints
-  joint_group_positions[0] = goal_position[0];
-  joint_group_positions[1] = goal_position[1];
-  joint_group_positions[2] = goal_position[2];
-  joint_group_positions[3] = goal_position[3];
-  joint_group_positions[4] = goal_position[4];
-  joint_group_positions[5] = goal_position[5];
-  joint_group_positions[6] = goal_position[6];
-  this->move_group_ptr_->setJointValueTarget(joint_group_positions);
+      // Now, let's modify one of the joints
+      joint_group_positions[0] = goal_position[0];
+      joint_group_positions[1] = goal_position[1];
+      joint_group_positions[2] = goal_position[2];
+      joint_group_positions[3] = goal_position[3];
+      joint_group_positions[4] = goal_position[4];
+      joint_group_positions[5] = goal_position[5];
+      joint_group_positions[6] = goal_position[6];
+      this->move_group_ptr_->setJointValueTarget(joint_group_positions);
 
-  printf("  Planning start             \n");
-  this->success = (this->move_group_ptr_->plan(this->my_plan) == moveit::planning_interface::MoveItErrorCode::SUCCESS);
-  ROS_INFO("Planning to Given JointSpace ==> %s", this->success ? "SUCCESS" : "FAILED");
+      printf("  Planning start             \n");
+      this->success = (this->move_group_ptr_->plan(this->my_plan) == moveit::planning_interface::MoveItErrorCode::SUCCESS);
+      ROS_INFO("Planning to Given JointSpace ==> %s", this->success ? "SUCCESS" : "FAILED");
 
-  // END OF validation
-  if (this->success){
-    ROS_ERROR("Joints given are OK, sending to ARM");
+      // END OF validation
+      if (this->success){
+        ROS_ERROR("Joints given are OK, sending to ARM");
 
-    int32_t goal_dxl_position[dxl_cnt_] = {0, };
+        int32_t goal_dxl_position[dxl_cnt_] = {0, };
 
-    for (int index = 0; index < dxl_cnt_; index++)
-    {
-      goal_dxl_position[index] = dxl_wb_->convertRadian2Value(dxl_id_[index], goal_position[index]);
-    }
+        for (int index = 0; index < dxl_cnt_; index++)
+        {
+          goal_dxl_position[index] = dxl_wb_->convertRadian2Value(dxl_id_[index], goal_position[index]);
+        }
 
-    dxl_wb_->syncWrite("Goal_Position", goal_dxl_position);
+        dxl_wb_->syncWrite("Goal_Position", goal_dxl_position);
 
-  }else{
-    ROS_ERROR("Joints given are DANGEROUS, not sending to ARM");
+      }else{
+        ROS_ERROR("Joints given are DANGEROUS, not sending to ARM");
+      }
   }
+  catch(const std::runtime_error& re)
+  {
+      // speciffic handling for runtime_error
+      std::cerr << "Runtime error: " << re.what() << std::endl;
+  }
+  catch(const std::exception& ex)
+  {
+      // speciffic handling for all exceptions extending std::exception, except
+      // std::runtime_error which is handled explicitly
+      std::cerr << "Error occurred: " << ex.what() << std::endl;
+  }
+  catch(...)
+  {
+      // catch any other errors (that we have no information about)
+      std::cerr << "Unknown failure occurred. Possible memory corruption" << std::endl;
+  }
+
+  
 
   printf("  spinner stop             \n");
   spinner.stop();

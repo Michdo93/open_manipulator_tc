@@ -38,6 +38,9 @@
 #include <moveit_msgs/AttachedCollisionObject.h>
 #include <moveit_msgs/CollisionObject.h>
 
+#include <iostream>
+#include <exception>
+
 class MoveitPositionControl
 {
  private:
