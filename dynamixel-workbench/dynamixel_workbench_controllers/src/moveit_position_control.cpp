@@ -333,13 +333,13 @@ int main(int argc, char **argv)
   ros::init(argc, argv, "moveit_position_control");
   MoveitPositionControl pos_ctrl;
 
-  ros::AsyncSpinner spinner(1);
+  ros::AsyncSpinner spinner(0);
 	spinner.start();
 
   pos_ctrl.initMoveitPlanner("arm");
   printf("  END INIT             \n");
 
-  ros::Rate loop_rate(250);
+  ros::Rate loop_rate(10);
 
   printf("  Start FOR loop main             \n");
   while (ros::ok())
@@ -347,7 +347,7 @@ int main(int argc, char **argv)
     // printf("  pos_ctrl.controlLoop             \n");
     pos_ctrl.controlLoop();
     // printf("  ros::spinOnce             \n");
-    ros::spinOnce();
+    // ros::spinOnce();
     // printf("  loop_rate.sleep            \n");
     loop_rate.sleep();
   }
