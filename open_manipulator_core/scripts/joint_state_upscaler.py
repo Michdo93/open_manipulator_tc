@@ -7,8 +7,8 @@ from sensor_msgs.msg import JointState
 class JointStatesUpscaler(object):
 
     def __init__(self):
-        self.check_joint_states_ready()
         self.j_s_topic = "/safe/joint_states"
+        self.check_joint_states_ready()        
         self.pub = rospy.Publisher(self.j_s_topic, JointState, queue_size=1)
         rospy.Subscriber(self.j_s_topic, JointState, self.callback)
 
