@@ -83,31 +83,31 @@ void MoveitPositionControl::initMsg()
 
 void MoveitPositionControl::initMoveitPlanner(const std::string &move_group_name)
 {
-  // ROS spinning must be running for the MoveGroupInterface to get information
-  // about the robot's state.
-  // ros::AsyncSpinner spinner(1);
-  // spinner.start();
+  // // ROS spinning must be running for the MoveGroupInterface to get information
+  // // about the robot's state.
+  // // ros::AsyncSpinner spinner(1);
+  // // spinner.start();
 
 
-  //Now DEFINE your pointer to MoveGroupInterface object
-  this->move_group_ptr_ = new moveit::planning_interface::MoveGroupInterface(move_group_name);
+  // //Now DEFINE your pointer to MoveGroupInterface object
+  // this->move_group_ptr_ = new moveit::planning_interface::MoveGroupInterface(move_group_name);
   
-  this->joint_model_group = this->move_group_ptr_->getCurrentState()->getJointModelGroup(move_group_name);
+  // this->joint_model_group = this->move_group_ptr_->getCurrentState()->getJointModelGroup(move_group_name);
 
-  // Getting Basic Information
-  // ^^^^^^^^^^^^^^^^^^^^^^^^^
-  ROS_INFO("Planning frame: %s", this->move_group_ptr_->getPlanningFrame().c_str());
-  // We can also print the name of the end-effector link for this group.
-  ROS_INFO("End effector link: %s", this->move_group_ptr_->getEndEffectorLink().c_str());
-  // We can get a list of all the groups in the robot:
-  ROS_INFO("Available Planning Groups:");
-  std::copy(this->move_group_ptr_->getJointModelGroupNames().begin(),
-            this->move_group_ptr_->getJointModelGroupNames().end(), std::ostream_iterator<std::string>(std::cout, ", "));
+  // // Getting Basic Information
+  // // ^^^^^^^^^^^^^^^^^^^^^^^^^
+  // ROS_INFO("Planning frame: %s", this->move_group_ptr_->getPlanningFrame().c_str());
+  // // We can also print the name of the end-effector link for this group.
+  // ROS_INFO("End effector link: %s", this->move_group_ptr_->getEndEffectorLink().c_str());
+  // // We can get a list of all the groups in the robot:
+  // ROS_INFO("Available Planning Groups:");
+  // std::copy(this->move_group_ptr_->getJointModelGroupNames().begin(),
+  //           this->move_group_ptr_->getJointModelGroupNames().end(), std::ostream_iterator<std::string>(std::cout, ", "));
 
   
-  this->success = (this->move_group_ptr_->plan(this->my_plan) == moveit::planning_interface::MoveItErrorCode::SUCCESS);
+  // this->success = (this->move_group_ptr_->plan(this->my_plan) == moveit::planning_interface::MoveItErrorCode::SUCCESS);
 
-  // spinner.stop();
+  // // spinner.stop();
 }
 
 void MoveitPositionControl::initPublisher()
@@ -248,42 +248,44 @@ void MoveitPositionControl::goalJointPositionCallback(const sensor_msgs::JointSt
   printf("  Start Try            \n");
   try
   {
-      // Planning to a joint-space goal
-      // ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      // To start, we'll create an pointer that references the current robot's state.
-      // RobotState is the object that contains all the current position/velocity/acceleration data.
-      printf("  Start Get Current State            \n");
-      moveit::core::RobotStatePtr current_state = this->move_group_ptr_->getCurrentState();
-      printf("  END Get Current State            \n");
-      //
-      // Next get the current set of joint values for the group.
-      std::vector<double> joint_group_positions;
-      printf("  copyJointGroupPositions            \n");
-      current_state->copyJointGroupPositions(this->joint_model_group, joint_group_positions);
-      printf("  END copyJointGroupPositions            \n");
+      // // Planning to a joint-space goal
+      // // ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      // // To start, we'll create an pointer that references the current robot's state.
+      // // RobotState is the object that contains all the current position/velocity/acceleration data.
+      // printf("  Start Get Current State            \n");
+      // moveit::core::RobotStatePtr current_state = this->move_group_ptr_->getCurrentState();
+      // printf("  END Get Current State            \n");
+      // //
+      // // Next get the current set of joint values for the group.
+      // std::vector<double> joint_group_positions;
+      // printf("  copyJointGroupPositions            \n");
+      // current_state->copyJointGroupPositions(this->joint_model_group, joint_group_positions);
+      // printf("  END copyJointGroupPositions            \n");
 
 
-      // Now, let's modify one of the joints
-      printf("  Transfer data 0           \n");
-      joint_group_positions[0] = goal_position[0];
-      printf("  Transfer data 1           \n");
-      joint_group_positions[1] = goal_position[1];
-      printf("  Transfer data 2           \n");
-      joint_group_positions[2] = goal_position[2];
-      printf("  Transfer data 3           \n");
-      joint_group_positions[3] = goal_position[3];
-      printf("  Transfer data 4           \n");
-      joint_group_positions[4] = goal_position[4];
-      printf("  Transfer data 5           \n");
-      joint_group_positions[5] = goal_position[5];
-      printf("  Transfer data 6           \n");
-      joint_group_positions[6] = goal_position[6];
-      printf("  setJointValueTarget            \n");
-      this->move_group_ptr_->setJointValueTarget(joint_group_positions);
+      // // Now, let's modify one of the joints
+      // printf("  Transfer data 0           \n");
+      // joint_group_positions[0] = goal_position[0];
+      // printf("  Transfer data 1           \n");
+      // joint_group_positions[1] = goal_position[1];
+      // printf("  Transfer data 2           \n");
+      // joint_group_positions[2] = goal_position[2];
+      // printf("  Transfer data 3           \n");
+      // joint_group_positions[3] = goal_position[3];
+      // printf("  Transfer data 4           \n");
+      // joint_group_positions[4] = goal_position[4];
+      // printf("  Transfer data 5           \n");
+      // joint_group_positions[5] = goal_position[5];
+      // printf("  Transfer data 6           \n");
+      // joint_group_positions[6] = goal_position[6];
+      // printf("  setJointValueTarget            \n");
+      // this->move_group_ptr_->setJointValueTarget(joint_group_positions);
 
-      printf("  Planning start             \n");
-      this->success = (this->move_group_ptr_->plan(this->my_plan) == moveit::planning_interface::MoveItErrorCode::SUCCESS);
-      ROS_INFO("Planning to Given JointSpace ==> %s", this->success ? "SUCCESS" : "FAILED");
+      // printf("  Planning start             \n");
+      // this->success = (this->move_group_ptr_->plan(this->my_plan) == moveit::planning_interface::MoveItErrorCode::SUCCESS);
+      // ROS_INFO("Planning to Given JointSpace ==> %s", this->success ? "SUCCESS" : "FAILED");
+
+      this->success = true;
 
       // END OF validation
       if (this->success){
