@@ -19,9 +19,9 @@
 #include "dynamixel_workbench_controllers/moveit_position_control.h"
 
 MoveitPositionControl::MoveitPositionControl()
-    :node_handle_("")
+    :node_handle_(""),spinner(1)
 {
-  // spinner.start();
+  spinner.start();
   std::string device_name   = node_handle_.param<std::string>("device_name", "/dev/ttyUSB0");
   uint32_t dxl_baud_rate    = node_handle_.param<int>("baud_rate", 57600);
 
