@@ -192,7 +192,7 @@ void MoveitPositionControl::jointStatePublish()
 void MoveitPositionControl::controlLoop()
 {
   // printf("  dynamixelStatePublish             \n");
-  // dynamixelStatePublish();
+  dynamixelStatePublish();
   // printf("  jointStatePublish             \n");
   jointStatePublish();
   // printf("  controlLoop END             \n");
