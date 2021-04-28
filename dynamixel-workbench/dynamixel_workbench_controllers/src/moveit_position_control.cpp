@@ -53,8 +53,8 @@ MoveitPositionControl::MoveitPositionControl()
   printf("  initServer             \n");
   initServer();
   printf("  initMoveitPlanner             \n");
-  initMoveitPlanner("arm");
-  printf("  END INIT             \n");
+  // initMoveitPlanner("arm");
+  // printf("  END INIT             \n");
 }
 
 MoveitPositionControl::~MoveitPositionControl()
@@ -224,10 +224,10 @@ bool MoveitPositionControl::jointCommandMsgCallback(dynamixel_workbench_msgs::Jo
 
 void MoveitPositionControl::goalJointPositionCallback(const sensor_msgs::JointState::ConstPtr &msg)
 {
-  printf("  spinner             \n");
-  ros::AsyncSpinner spinner(1);
-  printf("  spinner start            \n");
-  spinner.start();
+  // printf("  spinner             \n");
+  // ros::AsyncSpinner spinner(1);
+  // printf("  spinner start            \n");
+  // spinner.start();
 
   double goal_position[dxl_cnt_] = {0.0, };
 
@@ -321,9 +321,9 @@ void MoveitPositionControl::goalJointPositionCallback(const sensor_msgs::JointSt
 
   
 
-  printf("  spinner stop             \n");
-  spinner.stop();
-  printf("  spnner stop END             \n");
+  // printf("  spinner stop             \n");
+  // spinner.stop();
+  // printf("  spnner stop END             \n");
   
 }
 
@@ -332,6 +332,12 @@ int main(int argc, char **argv)
   // Init ROS node
   ros::init(argc, argv, "moveit_position_control");
   MoveitPositionControl pos_ctrl;
+
+  ros::AsyncSpinner spinner(1);
+	spinner.start();
+
+  initMoveitPlanner("arm");
+  printf("  END INIT             \n");
 
   ros::Rate loop_rate(250);
 
@@ -345,6 +351,10 @@ int main(int argc, char **argv)
     // printf("  loop_rate.sleep            \n");
     loop_rate.sleep();
   }
+
+  printf("  spinner stop             \n");
+  spinner.stop();
+  printf("  spnner stop END             \n");
 
   return 0;
 }
