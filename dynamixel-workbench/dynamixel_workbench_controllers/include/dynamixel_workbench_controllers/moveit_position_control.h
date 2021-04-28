@@ -80,6 +80,7 @@ class MoveitPositionControl
   const moveit::core::JointModelGroup* joint_model_group;
   moveit::planning_interface::MoveGroupInterface::Plan my_plan;
   bool success;
+  ros::AsyncSpinner spinner;
 
  private:
   void initMsg();

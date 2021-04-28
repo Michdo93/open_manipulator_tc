@@ -19,8 +19,9 @@
 #include "dynamixel_workbench_controllers/moveit_position_control.h"
 
 MoveitPositionControl::MoveitPositionControl()
-    :node_handle_("")
+    :node_handle_(""),spinner(1)
 {
+  spinner.start();
   std::string device_name   = node_handle_.param<std::string>("device_name", "/dev/ttyUSB0");
   uint32_t dxl_baud_rate    = node_handle_.param<int>("baud_rate", 57600);
 
@@ -334,8 +335,8 @@ int main(int argc, char **argv)
   // Init ROS node
   ros::init(argc, argv, "moveit_position_control");
 
-  ros::AsyncSpinner spinner(0);
-	spinner.start();
+  // ros::AsyncSpinner spinner(0);
+	// spinner.start();
 
   MoveitPositionControl pos_ctrl;  
 
