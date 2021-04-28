@@ -336,7 +336,7 @@ int main(int argc, char **argv)
   ros::AsyncSpinner spinner(1);
 	spinner.start();
 
-  initMoveitPlanner("arm");
+  pos_ctrl.initMoveitPlanner("arm");
   printf("  END INIT             \n");
 
   ros::Rate loop_rate(250);
