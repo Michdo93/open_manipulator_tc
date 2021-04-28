@@ -338,7 +338,7 @@ int main(int argc, char **argv)
 
   pos_ctrl.controlLoop();
 
-  // pos_ctrl.initMoveitPlanner("arm");
+  pos_ctrl.initMoveitPlanner("arm");
   printf("  END INIT             \n");
 
   ros::Rate loop_rate(10);
