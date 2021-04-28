@@ -3,6 +3,7 @@
 import rospy
 from std_msgs.msg import String
 from sensor_msgs.msg import JointState
+from std_msgs.msg import Header
 
 class JointStatesUpscaler(object):
 
@@ -27,12 +28,18 @@ class JointStatesUpscaler(object):
 
     def callback(self,msg):
         self.joint_state_msg = msg
+    
+    def update_time_joint_states(self):
+        h = Header()
+        h.stamp = rospy.Time.now()
+        self.joint_state_msg.header = h
 
 
     def loop(self):
 
         rate = rospy.Rate(10) # 10hz
         while not rospy.is_shutdown():
+            self.update_time_joint_states()
             self.pub.publish(self.joint_state_msg)
             rate.sleep()
 
