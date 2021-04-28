@@ -4,8 +4,8 @@
 
 
 GripperCommander::GripperCommander() {
-   gripper_command_sub = nh_.subscribe("/gripper_command", 1, &GripperCommander::onCommand, this);
-   joint_state_sub = nh_.subscribe("/joint_states", 1, &GripperCommander::onJointState, this);
+   gripper_command_sub = nh_.subscribe("gripper_command", 1, &GripperCommander::onCommand, this);
+   joint_state_sub = nh_.subscribe("joint_states", 1, &GripperCommander::onJointState, this);
    joint_command_client = nh_.serviceClient<dynamixel_workbench_msgs::JointCommand>("joint_command");
    
    waitTime = ros::Duration(0.2);
