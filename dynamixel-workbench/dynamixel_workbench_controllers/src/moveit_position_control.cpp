@@ -91,6 +91,7 @@ void MoveitPositionControl::initPublisher()
 void MoveitPositionControl::initSubscriber()
 {
   joint_command_sub_ = node_handle_.subscribe("goal_dynamixel_position", 10, &MoveitPositionControl::goalJointPositionCallback, this);
+  joint_states_sub_ = node_handle_.subscribe("joint_states", 10, &MoveitPositionControl::jointstateCallback, this);
 }
 
 void MoveitPositionControl::initServer()
@@ -177,23 +178,88 @@ bool MoveitPositionControl::jointCommandMsgCallback(dynamixel_workbench_msgs::Jo
 {
   int32_t goal_position = 0;
   int32_t present_position = 0;
+  bool ret = false;
+  // We first chekc that the ID is OK
+  // - id_1
+  // - id_2
+  // - id_3
+  // - id_4
+  // - id_5
+  // - id_6
+  if ( 0 < req.id < 7){
+    ROS_WARN("Joint ID is between 1-6..OK");
 
-  if (req.unit == "rad")
-  {
-    goal_position = dxl_wb_->convertRadian2Value(req.id, req.goal_position);
-  }
-  else if (req.unit == "raw")
-  {
-    goal_position = req.goal_position;
-  }
-  else
-  {
-    goal_position = req.goal_position;
-  }
+    // We create the message and add the modifications
+    // We Validate with a service
+    my_moveit_planner::JointStatesValidationServiceMessage srv;
+    srv.request.joint_states_data.header = this->current_joint_states.header;
+    srv.request.joint_states_data.name = this->current_joint_states.name;
 
-  bool ret = dxl_wb_->goalPosition(req.id, goal_position);
+    srv.request.joint_states_data.position = this->current_joint_states.position;
+    // We update the value with the asked one
+    srv.request.joint_states_data.position[req.id - 1] = req.goal_position;
+
+    srv.request.joint_states_data.velocity = this->current_joint_states.velocity;
+    srv.request.joint_states_data.effort = this->current_joint_states.effort;
+
+    if (joint_states_validation_client_.call(srv)) // Send through the connection the name of the trajectory to execute
+    {
+      ROS_INFO("Status Validation=%s", srv.response.status_message.c_str());
+
+      if (srv.response.valid){
+        ROS_WARN("Joints OK...Sending");
+
+        
+        
+        if (req.unit == "rad")
+        {
+          goal_position = dxl_wb_->convertRadian2Value(req.id, req.goal_position);
+        }
+        else if (req.unit == "raw")
+        {
+          goal_position = req.goal_position;
+        }
+        else
+        {
+          goal_position = req.goal_position;
+        }
+
+        // TODO: CLEAN UP DEBUG ONLY
+        // ret = dxl_wb_->goalPosition(req.id, goal_position);
+
+
+      }else{
+        ROS_ERROR("Joints DANGEROUS...NOT SENDING");
+      }
+    }
+    else
+    {
+      ROS_ERROR("Failed to call service joint_state_validator");
+    }
+
+
+    
+
+
+
+
+  }else{
+    ROS_ERROR("Joint ID is NOT between 1-6..ERROR");
+  }  
 
   res.result = ret;
+}
+
+
+void MoveitPositionControl::jointstateCallback(const sensor_msgs::JointState::ConstPtr &msg)
+{
+
+  this->current_joint_states.header = msg->header;
+  this->current_joint_states.name = msg->name;
+  this->current_joint_states.position = msg->position;
+  this->current_joint_states.velocity = msg->velocity;
+  this->current_joint_states.effort = msg->effort;
+
 }
 
 void MoveitPositionControl::goalJointPositionCallback(const sensor_msgs::JointState::ConstPtr &msg)

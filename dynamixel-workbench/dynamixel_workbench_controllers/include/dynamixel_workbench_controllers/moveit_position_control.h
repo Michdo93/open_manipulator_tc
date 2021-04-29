@@ -47,6 +47,7 @@ class MoveitPositionControl
 
   // ROS Topic Subscriber
   ros::Subscriber joint_command_sub_;
+  ros::Subscriber joint_states_sub_;
 
   // ROS Service Server
   ros::ServiceServer joint_command_server_;
@@ -61,6 +62,8 @@ class MoveitPositionControl
   uint8_t dxl_cnt_;
 
   bool join_states_published_once;
+
+  sensor_msgs::JointState current_joint_states;
 
  public:
   MoveitPositionControl();
@@ -84,6 +87,7 @@ class MoveitPositionControl
   bool jointCommandMsgCallback(dynamixel_workbench_msgs::JointCommand::Request &req,
                                dynamixel_workbench_msgs::JointCommand::Response &res);
   void goalJointPositionCallback(const sensor_msgs::JointState::ConstPtr &msg);
+  void jointstateCallback(const sensor_msgs::JointState::ConstPtr &msg);
 };
 
 #endif //DYNAMIXEL_WORKBENCH_MOVEIT_POSITION_CONTROL_H
