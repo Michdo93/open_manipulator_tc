@@ -186,7 +186,8 @@ bool MoveitPositionControl::jointCommandMsgCallback(dynamixel_workbench_msgs::Jo
   // - id_4
   // - id_5
   // - id_6
-  if ( 0 < req.id < 7){
+  ROS_WARN("req.id=%d", req.id);
+  if (0 < req.id && req.id <= 6){
     ROS_WARN("Joint ID is between 1-6..OK");
 
     // We create the message and add the modifications
@@ -197,7 +198,9 @@ bool MoveitPositionControl::jointCommandMsgCallback(dynamixel_workbench_msgs::Jo
 
     srv.request.joint_states_data.position = this->current_joint_states.position;
     // We update the value with the asked one
-    srv.request.joint_states_data.position[req.id - 1] = req.goal_position;
+    int index = req.id - 1
+    ROS_WARN("index=%d", index);
+    srv.request.joint_states_data.position[index] = req.goal_position;
 
     srv.request.joint_states_data.velocity = this->current_joint_states.velocity;
     srv.request.joint_states_data.effort = this->current_joint_states.effort;
