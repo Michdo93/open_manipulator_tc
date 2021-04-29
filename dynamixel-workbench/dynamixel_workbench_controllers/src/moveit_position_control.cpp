@@ -91,7 +91,7 @@ void MoveitPositionControl::initPublisher()
 void MoveitPositionControl::initSubscriber()
 {
   joint_command_sub_ = node_handle_.subscribe("goal_dynamixel_position", 10, &MoveitPositionControl::goalJointPositionCallback, this);
-  joint_states_sub_ = node_handle_.subscribe("joint_states", 10, &MoveitPositionControl::jointstateCallback, this);
+  // joint_states_sub_ = node_handle_.subscribe("joint_states", 10, &MoveitPositionControl::jointstateCallback, this);
 }
 
 void MoveitPositionControl::initServer()
