@@ -24,9 +24,15 @@
    <node name="dynamixel_action_server" pkg="open_manipulator_core" type="trajectory_server" required="true" output="screen" />
    <node name="gripper_commander" pkg="open_manipulator_core" type="gripper_commander" required="true" output="screen" />
 
-   <!-- Launch moveit -->
-  <!-- <include file="$(find dynamixel_workbench_controllers)/launch/start_moveit_system.launch">
-  </include> -->
+   <!-- Launch start_moveit_system -->
+  <include file="$(find dynamixel_workbench_controllers)/launch/start_moveit_system.launch">
+  </include>
+
+   <!-- Launch start_joint_state_validator_server -->
+  <include file="$(find my_moveit_planner)/launch/start_joint_state_validator_server.launch">
+  </include>
+
+
   </group>
 
  </launch>
