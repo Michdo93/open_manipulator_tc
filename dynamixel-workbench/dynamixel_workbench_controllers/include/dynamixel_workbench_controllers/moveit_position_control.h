@@ -28,6 +28,7 @@
 #include <dynamixel_workbench_toolbox/dynamixel_workbench.h>
 #include <dynamixel_workbench_msgs/DynamixelStateList.h>
 #include <dynamixel_workbench_msgs/JointCommand.h>
+#include <my_moveit_planner/JointStatesValidationServiceMessage.h>
 
 #include <iostream>
 #include <exception>
@@ -51,6 +52,8 @@ class MoveitPositionControl
   ros::ServiceServer joint_command_server_;
 
   // ROS Service Client
+  ros::ServiceClient joint_states_validation_client_;
+  
 
   // Dynamixel Workbench Parameters
   DynamixelWorkbench *dxl_wb_;
@@ -77,6 +80,7 @@ class MoveitPositionControl
   void jointStatePublish();
 
   void initServer();
+  void initClient();
   bool jointCommandMsgCallback(dynamixel_workbench_msgs::JointCommand::Request &req,
                                dynamixel_workbench_msgs::JointCommand::Response &res);
   void goalJointPositionCallback(const sensor_msgs::JointState::ConstPtr &msg);

@@ -21,7 +21,7 @@
 MoveitPositionControl::MoveitPositionControl()
     :node_handle_("")
 {
-  
+
   std::string device_name   = node_handle_.param<std::string>("device_name", "/dev/ttyUSB0");
   uint32_t dxl_baud_rate    = node_handle_.param<int>("baud_rate", 57600);
 
@@ -94,6 +94,11 @@ void MoveitPositionControl::initSubscriber()
 void MoveitPositionControl::initServer()
 {
   joint_command_server_ = node_handle_.advertiseService("joint_command", &MoveitPositionControl::jointCommandMsgCallback, this);
+}
+
+void MoveitPositionControl::initClient()
+{
+  joint_states_validation_client_ = node_handle_.serviceClient<my_moveit_planner::JointStatesValidationServiceMessage>("joint_state_validator");
 }
 
 void MoveitPositionControl::dynamixelStatePublish()
@@ -192,20 +197,54 @@ bool MoveitPositionControl::jointCommandMsgCallback(dynamixel_workbench_msgs::Jo
 void MoveitPositionControl::goalJointPositionCallback(const sensor_msgs::JointState::ConstPtr &msg)
 {
 
-  double goal_position[dxl_cnt_] = {0.0, };
+  // We Validate with a service
+  my_moveit_planner::JointStatesValidationServiceMessage srv;
+  srv.request.joint_states_data.header = msg->header;
+  srv.request.joint_states_data.name = msg->name;
+  srv.request.joint_states_data.position = msg->position;
+  srv.request.joint_states_data.velocity = msg->velocity;
+  srv.request.joint_states_data.effort = msg->effort;
 
-  for (int index = 0; index < dxl_cnt_; index++)
-    goal_position[index] = msg->position.at(index);
-
-
-  int32_t goal_dxl_position[dxl_cnt_] = {0, };
-
-  for (int index = 0; index < dxl_cnt_; index++)
+  
+  if (joint_states_validation_client_.call(srv)) // Send through the connection the name of the trajectory to execute
   {
-    goal_dxl_position[index] = dxl_wb_->convertRadian2Value(dxl_id_[index], goal_position[index]);
+    ROS_INFO("Status Validation=%s", srv.response.status_message.c_str());
+
+    if (srv.response.valid){
+      ROS_WARN("Joints OK...Sending");
+      double goal_position[dxl_cnt_] = {0.0, };
+
+      for (int index = 0; index < dxl_cnt_; index++)
+        goal_position[index] = msg->position.at(index);
+
+      int32_t goal_dxl_position[dxl_cnt_] = {0, };
+
+      for (int index = 0; index < dxl_cnt_; index++)
+      {
+        goal_dxl_position[index] = dxl_wb_->convertRadian2Value(dxl_id_[index], goal_position[index]);
+      }
+
+      dxl_wb_->syncWrite("Goal_Position", goal_dxl_position);
+
+
+    }else{
+      ROS_ERROR("Joints DANGEROUS...NOT SENDING");
+    }
+
+    
+
+    
+
+    
+  }
+  else
+  {
+    ROS_ERROR("Failed to call service joint_state_validator");
   }
 
-  dxl_wb_->syncWrite("Goal_Position", goal_dxl_position);
+
+
+  
 
 }
 
