@@ -198,7 +198,7 @@ bool MoveitPositionControl::jointCommandMsgCallback(dynamixel_workbench_msgs::Jo
 
     srv.request.joint_states_data.position = this->current_joint_states.position;
     // We update the value with the asked one
-    int index = req.id - 1
+    int index = req.id - 1;
     ROS_WARN("index=%d", index);
     srv.request.joint_states_data.position[index] = req.goal_position;
 
