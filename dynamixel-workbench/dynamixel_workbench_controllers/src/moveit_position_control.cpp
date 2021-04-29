@@ -224,8 +224,7 @@ bool MoveitPositionControl::jointCommandMsgCallback(dynamixel_workbench_msgs::Jo
           goal_position = req.goal_position;
         }
 
-        // TODO: CLEAN UP DEBUG ONLY
-        // ret = dxl_wb_->goalPosition(req.id, goal_position);
+        ret = dxl_wb_->goalPosition(req.id, goal_position);
 
 
       }else{
