@@ -29,15 +29,6 @@
 #include <dynamixel_workbench_msgs/DynamixelStateList.h>
 #include <dynamixel_workbench_msgs/JointCommand.h>
 
-#include <moveit/move_group_interface/move_group_interface.h>
-#include <moveit/planning_scene_interface/planning_scene_interface.h>
-
-#include <moveit_msgs/DisplayRobotState.h>
-#include <moveit_msgs/DisplayTrajectory.h>
-
-#include <moveit_msgs/AttachedCollisionObject.h>
-#include <moveit_msgs/CollisionObject.h>
-
 #include <iostream>
 #include <exception>
 
@@ -72,15 +63,9 @@ class MoveitPositionControl
   MoveitPositionControl();
   ~MoveitPositionControl();
   void controlLoop(void);
-  void initMoveitPlanner(const std::string &move_group_name);
 
   //DECLARE the pointer
-  moveit::planning_interface::MoveGroupInterface *move_group_ptr_;
-  moveit::planning_interface::PlanningSceneInterface planning_scene_interface;
-  const moveit::core::JointModelGroup* joint_model_group;
-  moveit::planning_interface::MoveGroupInterface::Plan my_plan;
   bool success;
-  ros::AsyncSpinner spinner;
 
  private:
   void initMsg();

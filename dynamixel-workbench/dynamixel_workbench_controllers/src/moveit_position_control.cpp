@@ -14,14 +14,14 @@
 * limitations under the License.
 *******************************************************************************/
 
-/* Authors: Taehun Lim (Darby) */
+/* Authors: Taehun Lim (Darby), MiguelAngelRodriguez ( mod of Service ) */
 
 #include "dynamixel_workbench_controllers/moveit_position_control.h"
 
 MoveitPositionControl::MoveitPositionControl()
-    :node_handle_(""),spinner(1)
+    :node_handle_("")
 {
-  spinner.start();
+  
   std::string device_name   = node_handle_.param<std::string>("device_name", "/dev/ttyUSB0");
   uint32_t dxl_baud_rate    = node_handle_.param<int>("baud_rate", 57600);
 
@@ -53,9 +53,7 @@ MoveitPositionControl::MoveitPositionControl()
   initSubscriber();
   printf("  initServer             \n");
   initServer();
-  printf("  initMoveitPlanner             \n");
-  // initMoveitPlanner("arm");
-  // printf("  END INIT             \n");
+  printf("  END INIT             \n");
 }
 
 MoveitPositionControl::~MoveitPositionControl()
@@ -80,35 +78,6 @@ void MoveitPositionControl::initMsg()
     printf("\n");
   }
   printf("-----------------------------------------------------------------------\n");
-}
-
-void MoveitPositionControl::initMoveitPlanner(const std::string &move_group_name)
-{
-  // ROS spinning must be running for the MoveGroupInterface to get information
-  // about the robot's state.
-  // ros::AsyncSpinner spinner(1);
-  // spinner.start();
-
-
-  //Now DEFINE your pointer to MoveGroupInterface object
-  this->move_group_ptr_ = new moveit::planning_interface::MoveGroupInterface(move_group_name);
-  
-  this->joint_model_group = this->move_group_ptr_->getCurrentState()->getJointModelGroup(move_group_name);
-
-  // Getting Basic Information
-  // ^^^^^^^^^^^^^^^^^^^^^^^^^
-  ROS_INFO("Planning frame: %s", this->move_group_ptr_->getPlanningFrame().c_str());
-  // We can also print the name of the end-effector link for this group.
-  ROS_INFO("End effector link: %s", this->move_group_ptr_->getEndEffectorLink().c_str());
-  // We can get a list of all the groups in the robot:
-  ROS_INFO("Available Planning Groups:");
-  std::copy(this->move_group_ptr_->getJointModelGroupNames().begin(),
-            this->move_group_ptr_->getJointModelGroupNames().end(), std::ostream_iterator<std::string>(std::cout, ", "));
-
-  
-  this->success = (this->move_group_ptr_->plan(this->my_plan) == moveit::planning_interface::MoveItErrorCode::SUCCESS);
-
-  // spinner.stop();
 }
 
 void MoveitPositionControl::initPublisher()
@@ -192,11 +161,8 @@ void MoveitPositionControl::jointStatePublish()
 
 void MoveitPositionControl::controlLoop()
 {
-  // printf("  dynamixelStatePublish             \n");
   dynamixelStatePublish();
-  // printf("  jointStatePublish             \n");
   jointStatePublish();
-  // printf("  controlLoop END             \n");
 }
 
 bool MoveitPositionControl::jointCommandMsgCallback(dynamixel_workbench_msgs::JointCommand::Request &req,
@@ -225,109 +191,22 @@ bool MoveitPositionControl::jointCommandMsgCallback(dynamixel_workbench_msgs::Jo
 
 void MoveitPositionControl::goalJointPositionCallback(const sensor_msgs::JointState::ConstPtr &msg)
 {
-  // printf("  spinner             \n");
-  // ros::AsyncSpinner spinner(1);
-  // printf("  spinner start            \n");
-  // spinner.start();
 
   double goal_position[dxl_cnt_] = {0.0, };
 
-  printf("  Start For message gen            \n");
   for (int index = 0; index < dxl_cnt_; index++)
     goal_position[index] = msg->position.at(index);
 
-  // TODO: Simulation version
-  // const int JOINT_ARM_NUM = 7;
-  // double goal_position[JOINT_ARM_NUM] = {0.0, };
 
-  // printf("  for get position callback             \n");
-  // for (int index = 0; index < JOINT_ARM_NUM; index++)
-  //   goal_position[index] = msg->position.at(index);
-  // TODO: Simulation version END
+  int32_t goal_dxl_position[dxl_cnt_] = {0, };
 
-  // We need to validate that the joint positions are valid in moveitplanner
-  printf("  Start Try            \n");
-  try
+  for (int index = 0; index < dxl_cnt_; index++)
   {
-      // Planning to a joint-space goal
-      // ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      // To start, we'll create an pointer that references the current robot's state.
-      // RobotState is the object that contains all the current position/velocity/acceleration data.
-      printf("  Start Get Current State            \n");
-      moveit::core::RobotStatePtr current_state = this->move_group_ptr_->getCurrentState();
-      printf("  END Get Current State            \n");
-      //
-      // Next get the current set of joint values for the group.
-      std::vector<double> joint_group_positions;
-      printf("  copyJointGroupPositions            \n");
-      current_state->copyJointGroupPositions(this->joint_model_group, joint_group_positions);
-      printf("  END copyJointGroupPositions            \n");
-
-
-      // Now, let's modify one of the joints
-      printf("  Transfer data 0           \n");
-      joint_group_positions[0] = goal_position[0];
-      printf("  Transfer data 1           \n");
-      joint_group_positions[1] = goal_position[1];
-      printf("  Transfer data 2           \n");
-      joint_group_positions[2] = goal_position[2];
-      printf("  Transfer data 3           \n");
-      joint_group_positions[3] = goal_position[3];
-      printf("  Transfer data 4           \n");
-      joint_group_positions[4] = goal_position[4];
-      printf("  Transfer data 5           \n");
-      joint_group_positions[5] = goal_position[5];
-      printf("  Transfer data 6           \n");
-      joint_group_positions[6] = goal_position[6];
-      printf("  setJointValueTarget            \n");
-      this->move_group_ptr_->setJointValueTarget(joint_group_positions);
-
-      printf("  Planning start             \n");
-      this->success = (this->move_group_ptr_->plan(this->my_plan) == moveit::planning_interface::MoveItErrorCode::SUCCESS);
-      ROS_INFO("Planning to Given JointSpace ==> %s", this->success ? "SUCCESS" : "FAILED");
-
-      // this->success = true;
-
-      // END OF validation
-      if (this->success){
-        ROS_ERROR("Joints given are OK, sending to ARM");
-
-        int32_t goal_dxl_position[dxl_cnt_] = {0, };
-
-        for (int index = 0; index < dxl_cnt_; index++)
-        {
-          goal_dxl_position[index] = dxl_wb_->convertRadian2Value(dxl_id_[index], goal_position[index]);
-        }
-
-        dxl_wb_->syncWrite("Goal_Position", goal_dxl_position);
-
-      }else{
-        ROS_ERROR("Joints given are DANGEROUS, not sending to ARM");
-      }
-  }
-  catch(const std::runtime_error& re)
-  {
-      // speciffic handling for runtime_error
-      std::cerr << "Runtime error: " << re.what() << std::endl;
-  }
-  catch(const std::exception& ex)
-  {
-      // speciffic handling for all exceptions extending std::exception, except
-      // std::runtime_error which is handled explicitly
-      std::cerr << "Error occurred: " << ex.what() << std::endl;
-  }
-  catch(...)
-  {
-      // catch any other errors (that we have no information about)
-      std::cerr << "Unknown failure occurred. Possible memory corruption" << std::endl;
+    goal_dxl_position[index] = dxl_wb_->convertRadian2Value(dxl_id_[index], goal_position[index]);
   }
 
-  
+  dxl_wb_->syncWrite("Goal_Position", goal_dxl_position);
 
-  // printf("  spinner stop             \n");
-  // spinner.stop();
-  // printf("  spnner stop END             \n");
-  
 }
 
 int main(int argc, char **argv)
@@ -335,32 +214,16 @@ int main(int argc, char **argv)
   // Init ROS node
   ros::init(argc, argv, "moveit_position_control");
 
-  // ros::AsyncSpinner spinner(0);
-	// spinner.start();
-
   MoveitPositionControl pos_ctrl;  
-
-  pos_ctrl.controlLoop();
-
-  pos_ctrl.initMoveitPlanner("arm");
-  // printf("  END INIT             \n");
-
   ros::Rate loop_rate(250);
 
   printf("  Start FOR loop main             \n");
   while (ros::ok())
   {
-    // printf("  pos_ctrl.controlLoop             \n");
     pos_ctrl.controlLoop();
-    // printf("  ros::spinOnce             \n");
     ros::spinOnce();
-    // printf("  loop_rate.sleep            \n");
     loop_rate.sleep();
   }
-
-  // printf("  spinner stop             \n");
-  // spinner.stop();
-  // printf("  spnner stop END             \n");
 
   return 0;
 }
