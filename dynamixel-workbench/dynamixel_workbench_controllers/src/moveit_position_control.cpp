@@ -53,6 +53,8 @@ MoveitPositionControl::MoveitPositionControl()
   initSubscriber();
   printf("  initServer             \n");
   initServer();
+  printf("  initClient            \n");
+  initClient();
   printf("  END INIT             \n");
 }
 
