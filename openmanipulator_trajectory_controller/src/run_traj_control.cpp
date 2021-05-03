@@ -210,7 +210,7 @@ namespace open_manipulator {
     // We fill Data
     control_msgs::FollowJointTrajectoryGoal goal;
 
-    ROS_INFO("Start Waypoint");
+    ROS_INFO("Start Waypoint goalposCallback");
 
     // The joint names, which apply to all waypoints
     // for (auto &model_name_x : msg->name) {
@@ -218,7 +218,7 @@ namespace open_manipulator {
     // }
 
     // We force nly the 6 Joints
-    for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < 7; i++) {
       goal.trajectory.joint_names.push_back(msg->name[i].c_str());
     }
 
@@ -243,8 +243,9 @@ namespace open_manipulator {
     //   pos_num += 1;
     // }
 
-    // We force nly the 6 Joints
-    for (int i = 0; i < 6; i++) {
+    // We force Only the 6 Joints
+    ROS_WARN("Using only 7 Joints==");
+    for (int i = 0; i < 7; i++) {
       goal.trajectory.points[index].positions.push_back(msg->position[i]);
       goal.trajectory.points[index].velocities.push_back(1.0);
     }
@@ -313,7 +314,7 @@ namespace open_manipulator {
     
 
 
-    ROS_INFO("Start Waypoint");
+    ROS_INFO("REV Start Waypoint jointcommandServiceCallback");
 
     // The joint names, which apply to all waypoints
     for (auto &model_name_x : this->current_joint_state.name) {
@@ -331,7 +332,7 @@ namespace open_manipulator {
     // First trajectory point
     // Positions
     int index = 0;
-    int pos_num = 0;
+    int pos_num = 1;
 
     
     // Accces to Joint Positions
@@ -343,6 +344,7 @@ namespace open_manipulator {
         ROS_WARN("Joint to be changed==%i", pos_num);
         goal.trajectory.points[index].positions.push_back(req.goal_position);
       }else{
+        ROS_WARN("NOT Joint to be changed==%i, %i", pos_num, req.id);
         goal.trajectory.points[index].positions.push_back(value_pos_x);
       }
       
