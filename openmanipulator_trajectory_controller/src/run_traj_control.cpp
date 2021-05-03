@@ -95,7 +95,7 @@ namespace open_manipulator {
   {
     ROS_INFO("Creating action client to arm controller ...");
 
-    actionClient.reset( new arm_control_client("/arm/follow_joint_trajectory") );
+    actionClient.reset( new arm_control_client("arm/follow_joint_trajectory") );
 
     int iterations = 0, max_iterations = 3;
     // Wait for arm controller action server to come up
@@ -377,12 +377,12 @@ namespace open_manipulator {
     ros::Rate loopRate(_rate);
     double halfPeriod = 0.5*1.0/_rate;
 
-    _goalposSub = _nh.subscribe("/goal_dynamixel_position", 1, &ArmTrajController::goalposCallback, this);
+    _goalposSub = _nh.subscribe("goal_dynamixel_position", 1, &ArmTrajController::goalposCallback, this);
 
-    _jointstatesSub = _nh.subscribe("/joint_states", 1, &ArmTrajController::jointstatesCallback, this);
+    _jointstatesSub = _nh.subscribe("joint_states", 1, &ArmTrajController::jointstatesCallback, this);
 
 
-    _joint_command_service = _nh.advertiseService("/joint_command", 
+    _joint_command_service = _nh.advertiseService("joint_command", 
                                                   &ArmTrajController::jointcommandServiceCallback,
                                                   this);
 
