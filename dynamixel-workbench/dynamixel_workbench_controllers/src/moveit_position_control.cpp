@@ -187,8 +187,8 @@ bool MoveitPositionControl::jointCommandMsgCallback(dynamixel_workbench_msgs::Jo
   // - id_5
   // - id_6
   ROS_WARN("req.id=%d", req.id);
-  if (0 < req.id && req.id <= 6){
-    ROS_WARN("Joint ID is between 1-6..OK");
+  if (0 < req.id && req.id <= 7){
+    ROS_WARN("Joint ID is between 1-7..OK");
 
     // We create the message and add the modifications
     // We Validate with a service
