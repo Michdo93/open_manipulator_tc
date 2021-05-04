@@ -1,9 +1,9 @@
 <launch>
 
 
-    <rosparam command="load" file="$(find openmanipulator_safe_moveit)/config/joint_names.yaml"/>
+    <rosparam command="load" file="$(find openmanipulator_safe_moveit_v2)/config/joint_names.yaml"/>
 
-    <include file="$(find openmanipulator_safe_moveit)/launch/planning_context.launch" >
+    <include file="$(find openmanipulator_safe_moveit_v2)/launch/planning_context.launch" >
       <arg name="load_robot_description" value="true" />
     </include>
 
@@ -12,7 +12,7 @@
       <rosparam param="/source_list">[/joint_states]</rosparam>
     </node> -->
 
-    <include file="$(find openmanipulator_safe_moveit)/launch/move_group.launch">
+    <include file="$(find openmanipulator_safe_moveit_v2)/launch/move_group.launch">
       <arg name="publish_monitored_planning_scene" value="true" />
     </include>
 
