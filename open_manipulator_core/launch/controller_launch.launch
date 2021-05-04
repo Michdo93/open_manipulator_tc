@@ -32,6 +32,10 @@
   <include file="$(find my_moveit_planner)/launch/start_joint_state_validator_server.launch">
   </include>
 
+  <!-- Robot state publisher -->
+  <include file="$(find openmanipulator_safe_moveit)/launch/robot_state_publisher_safe.launch">
+  </include>
+
 
   </group>
 
