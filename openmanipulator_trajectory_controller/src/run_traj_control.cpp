@@ -52,7 +52,7 @@ namespace open_manipulator {
     void start();
     void stop();
 
-    void move_gripper(int gripper_value);
+    void move_gripper(float gripper_value);
     void initGripperPublishers();
 
     ros::NodeHandle& _nh, _pnh;
@@ -224,7 +224,7 @@ namespace open_manipulator {
     //   goal.trajectory.joint_names.push_back(model_name_x.c_str());
     // }
 
-    // We force nly the 6 Joints
+    // We force Only the 7 Joints
     for (int i = 0; i < 7; i++) {
       goal.trajectory.joint_names.push_back(msg->name[i].c_str());
     }
@@ -318,21 +318,16 @@ namespace open_manipulator {
     // We fill Data
     control_msgs::FollowJointTrajectoryGoal goal;
 
-    // We get data form JointState variable
-    
-
-
     ROS_INFO("REV Start Waypoint jointcommandServiceCallback");
 
-    // The joint names, which apply to all waypoints
-    for (auto &model_name_x : this->current_joint_state.name) {
-      goal.trajectory.joint_names.push_back(model_name_x.c_str());
+    // We force Only the 7 Joints
+    for (int i = 0; i < 7; i++) {
+      goal.trajectory.joint_names.push_back(this->current_joint_state.name[i].c_str());
     }
 
     for (auto &names_x :  goal.trajectory.joint_names) {
       ROS_WARN("Check names_x==%s", names_x.c_str());
     }
-
 
     // Two waypoints in this goal trajectory
     goal.trajectory.points.resize(1);
@@ -342,9 +337,11 @@ namespace open_manipulator {
     int index = 0;
     int pos_num = 1;
 
-    
-    // Accces to Joint Positions
-    for (auto &value_pos_x : this->current_joint_state.position) {
+    // TODO: Check if sent raw data that exceedes radianlimit value what happens. 
+
+
+    ROS_WARN("Using only 7 Joints==");
+    for (int i = 0; i < 7; i++) {
       // We check if the Position Number Joint is the one asked for.
       if ( pos_num == req.id)
       {
@@ -353,12 +350,13 @@ namespace open_manipulator {
         goal.trajectory.points[index].positions.push_back(req.goal_position);
       }else{
         ROS_WARN("NOT Joint to be changed==%i, %i", pos_num, req.id);
-        goal.trajectory.points[index].positions.push_back(value_pos_x);
-      }
-      
+        goal.trajectory.points[index].positions.push_back(this->current_joint_state.position[i]);
+      }      
+
       goal.trajectory.points[index].velocities.push_back(1.0);
       pos_num += 1;
     }
+
 
     for (auto &pos_x : goal.trajectory.points[index].positions) {
       ROS_WARN("Check Pos Values==%f", pos_x);
@@ -368,52 +366,69 @@ namespace open_manipulator {
       ROS_WARN("Check Vel Values==%f", vel_x);
     }
 
+    // TODO: Check EFFECTS OF THIS TIME
     // To be reached 2 second after starting along the trajectory
-    goal.trajectory.points[index].time_from_start = ros::Duration(2.0);
-
-    ROS_INFO("End Waypoint");
-
-    // Sends the command to start the given trajectory 1s from now
-    goal.trajectory.header.stamp = ros::Time::now(); //+ ros::Duration(1.0);
-    this->ArmClient->sendGoal(goal);
+    // The time here, the bigger the longuest path it takesand makes unnecessary movements
+    // This is specially notable in moving only the gripper, that it moves all the joints
+    // indurantionsof 2.0. The less the better.
+    // we set 0.05 because this way the joints wont move except the one that changes
+    // With smaller values, it drops the given point
+    // Bigger the joint sstart to move beyond the one that changed.
+    float trajectory_duration = 0.05;
+    
 
 
     // If the Id is 7, we want to move the gripper    
     if (req.id == 7){
-      int gripper_value = 3;
       ROS_WARN("Id Gripper==%i", req.id);
       ROS_WARN("Gripper Value==%f", req.goal_position);
-      this->move_gripper(gripper_value);
+      this->move_gripper(req.goal_position);
     }
     
+    goal.trajectory.points[index].time_from_start = ros::Duration(trajectory_duration);
+
+    ROS_INFO("End Waypoint");
+
+    // Sends the command to start the given trajectory 1s from now
+    goal.trajectory.header.stamp = ros::Time::now(); // + ros::Duration(1.0);
+    this->ArmClient->sendGoal(goal);
 
     return true;
   }
 
 
-  void ArmTrajController::move_gripper(int gripper_value){
+  void ArmTrajController::move_gripper(float gripper_value){
 
     std_msgs::Float64 gripper_pos;
     float min_value = -0.033;
     float max_value = 0.0;
-    float neutral= max_value / 2.0;
+    float neutral= min_value / 2.0;
 
-    if (gripper_value == 1400 ){
+    ROS_WARN("min_value =>%f", min_value);
+    ROS_WARN("max_value =>%f", max_value);
+    ROS_WARN("neutral =>%f", neutral);
+    ROS_WARN("gripper_value =>%f", gripper_value);
+
+    if (gripper_value == 1400.0 ){
       // This means close
+      ROS_WARN("This means CLOSE =>%f", gripper_value);
       gripper_pos.data = max_value;
-    }else if (gripper_value == 512){
+    }else if (gripper_value == 512.0){
       // This means NEUTRAL
+      ROS_WARN("This means NEUTRAL =>%f", gripper_value);
       gripper_pos.data = neutral;   
-    }else if (gripper_value == 0){
+    }else if (gripper_value == 0.0){
       // OtherWise OPEN
+      ROS_WARN("This means OPEN =>%f", gripper_value);
       gripper_pos.data = min_value;
     }else{
       // NOT SUPPORTED, send neutral by default
+      ROS_WARN("This means NOT SUPPORTED =>%f", gripper_value);
       gripper_pos.data = neutral;
     }
 
     gripper_L_pub_.publish(gripper_pos);
-    gripper_L_pub_.publish(gripper_pos);
+    gripper_R_pub_.publish(gripper_pos);
 
   }
 

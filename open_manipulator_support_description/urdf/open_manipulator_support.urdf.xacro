@@ -496,8 +496,10 @@
     
    <collision>
       <geometry>
-        <mesh
-          filename="package://open_manipulator_support_description/meshes/gripper.STL" />
+        <!-- <mesh
+          filename="package://open_manipulator_support_description/meshes/gripper.STL" /> -->
+          <!-- <cylinder length="0.0923" radius="0.0132055"/> -->
+          <box size="0.026411 0.026411 0.0923"/>
       </geometry>
     </collision> 
   </link>
@@ -508,7 +510,7 @@
     <parent link="link6" />
     <child link="gripper_l" />
     <axis xyz="-1 0 0" />
-    <limit velocity="0.1" effort=".1" lower="-0.033" upper="0"/>
+    <limit velocity="0.1" effort="10.0" lower="-0.033" upper="0"/>
     <!-- <mimic joint="id_7" multiplier="-0.01" offset="-0.0110133334" />  -->
   </joint> 
 
@@ -552,7 +554,9 @@
     
     <collision>
       <geometry>
-        <mesh filename="package://open_manipulator_support_description/meshes/gripper.STL" />
+        <!-- <mesh filename="package://open_manipulator_support_description/meshes/gripper.STL" /> -->
+        <!-- <cylinder length="0.0923" radius="0.0132055"/> -->
+        <box size="0.026411 0.026411 0.0923"/>
       </geometry>
     </collision> 
   </link>
@@ -563,7 +567,7 @@
     <parent link="link6" />
     <child link="gripper_r" />
     <axis xyz="-1 0 0" />
-    <limit velocity="0.1" effort="0.1" lower="-0.033" upper="0.0"/>
+    <limit velocity="0.1" effort="10.0" lower="-0.033" upper="0.0"/>
     <!-- <mimic joint="joint8" multiplier="1" offset="0" /> -->
   </joint>
 
