@@ -509,25 +509,25 @@
     <child link="gripper_l" />
     <axis xyz="-1 0 0" />
     <limit velocity="0.1" effort=".1" lower="-0.033" upper="0"/>
-    <mimic joint="id_7" multiplier="-0.01" offset="-0.0110133334" /> 
+    <!-- <mimic joint="id_7" multiplier="-0.01" offset="-0.0110133334" />  -->
   </joint> 
 
 
   <!-- Transmission Gripper -->
-  <!-- <transmission name="tranGripper_L">
+  <transmission name="tranGripper_L">
     <type>transmission_interface/SimpleTransmission</type>
     <joint name="joint8">
-      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
     </joint>
     <actuator name="motorGripper">
-      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
       <mechanicalReduction>1</mechanicalReduction>
     </actuator>
-  </transmission> -->
+  </transmission>
 
-  <xacro:mimic_joint_plugin_gazebo name_prefix="joint8"
+  <!-- <xacro:mimic_joint_plugin_gazebo name_prefix="joint8"
     parent_joint="id_7" mimic_joint="joint8"
-    has_pid="true" multiplier="1.0" max_effort="10.0" />
+    has_pid="true" multiplier="1.0" max_effort="10.0" /> -->
 
 
 <!--  Gripper Right --> 
@@ -564,23 +564,23 @@
     <child link="gripper_r" />
     <axis xyz="-1 0 0" />
     <limit velocity="0.1" effort="0.1" lower="-0.033" upper="0.0"/>
-    <mimic joint="joint8" multiplier="1" offset="0" />
+    <!-- <mimic joint="joint8" multiplier="1" offset="0" /> -->
   </joint>
 
   <!-- MIMIC Transmission Gripper -->
-  <!-- <transmission name="tranGripper_R">
+  <transmission name="tranGripper_R">
     <type>transmission_interface/SimpleTransmission</type>
     <joint name="joint9">
-      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
     </joint>
     <actuator name="motorGripper">
-      <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
       <mechanicalReduction>1</mechanicalReduction>
     </actuator>
-  </transmission> -->
+  </transmission>
 
-  <xacro:mimic_joint_plugin_gazebo name_prefix="joint9"
+  <!-- <xacro:mimic_joint_plugin_gazebo name_prefix="joint9"
     parent_joint="joint8" mimic_joint="joint9"
-    has_pid="true" multiplier="1.0" max_effort="10.0" />
+    has_pid="true" multiplier="1.0" max_effort="10.0" /> -->
 
 </robot>

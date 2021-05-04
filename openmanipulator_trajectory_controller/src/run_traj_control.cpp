@@ -52,10 +52,15 @@ namespace open_manipulator {
     void start();
     void stop();
 
+    void move_gripper(int gripper_value);
+    void initGripperPublishers();
+
     ros::NodeHandle& _nh, _pnh;
     ros::CallbackQueue _cbQueue;
 
-    
+    // ROS Topic Publisher
+    ros::Publisher gripper_L_pub_;
+    ros::Publisher gripper_R_pub_;
 
     double _rate;
 
@@ -82,6 +87,8 @@ namespace open_manipulator {
     ROS_INFO_STREAM("The node will operate at maximum " << _rate << " Hz");
 
     this->createArmClient(this->ArmClient);
+
+    this->initGripperPublishers();
 
   }
 
@@ -243,7 +250,7 @@ namespace open_manipulator {
     //   pos_num += 1;
     // }
 
-    // We force Only the 6 Joints
+    // We force Only the 7 Joints
     ROS_WARN("Using only 7 Joints==");
     for (int i = 0; i < 7; i++) {
       goal.trajectory.points[index].positions.push_back(msg->position[i]);
@@ -305,6 +312,7 @@ namespace open_manipulator {
 
     res.result = true;
     ROS_INFO("request: UNITS=%s, ID=%i, Value=%f", req.unit.c_str(), req.id, req.goal_position);
+
 
 
     // We fill Data
@@ -370,7 +378,49 @@ namespace open_manipulator {
     this->ArmClient->sendGoal(goal);
 
 
+    // If the Id is 7, we want to move the gripper    
+    if (req.id == 7){
+      int gripper_value = 3;
+      ROS_WARN("Id Gripper==%i", req.id);
+      ROS_WARN("Gripper Value==%f", req.goal_position);
+      this->move_gripper(gripper_value);
+    }
+    
+
     return true;
+  }
+
+
+  void ArmTrajController::move_gripper(int gripper_value){
+
+    std_msgs::Float64 gripper_pos;
+    float min_value = -0.033;
+    float max_value = 0.0;
+    float neutral= max_value / 2.0;
+
+    if (gripper_value == 1400 ){
+      // This means close
+      gripper_pos.data = max_value;
+    }else if (gripper_value == 512){
+      // This means NEUTRAL
+      gripper_pos.data = neutral;   
+    }else if (gripper_value == 0){
+      // OtherWise OPEN
+      gripper_pos.data = min_value;
+    }else{
+      // NOT SUPPORTED, send neutral by default
+      gripper_pos.data = neutral;
+    }
+
+    gripper_L_pub_.publish(gripper_pos);
+    gripper_L_pub_.publish(gripper_pos);
+
+  }
+
+  void ArmTrajController::initGripperPublishers()
+  {
+    gripper_L_pub_ = _nh.advertise<std_msgs::Float64>("joint8_position_controller/command", 1);
+    gripper_R_pub_ = _nh.advertise<std_msgs::Float64>("joint9_position_controller/command", 1);
   }
 
 
