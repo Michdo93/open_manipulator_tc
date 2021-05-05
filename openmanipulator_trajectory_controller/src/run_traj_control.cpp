@@ -9,6 +9,7 @@
 #include <ros/ros.h>
 #include <actionlib/client/simple_action_client.h>
 #include <control_msgs/FollowJointTrajectoryAction.h>
+#include <control_msgs/GripperCommandAction.h>
 #include <ros/topic.h>
 
 #include <sensor_msgs/JointState.h>
@@ -17,10 +18,16 @@
 
 #include <dynamixel_workbench_msgs/JointCommand.h>
 
-// Our Action interface type for moving TIAGo's head, provided as a typedef for convenience
+#include <actionlib/client/simple_action_client.h>
+#include <actionlib/client/terminal_state.h>
+
+// Our Action interface type for moving Arm , provided as a typedef for convenience
 typedef actionlib::SimpleActionClient<control_msgs::FollowJointTrajectoryAction> arm_control_client;
 typedef boost::shared_ptr< arm_control_client>  arm_control_client_Ptr;
 
+// Our Action interface type for moving Gripper , provided as a typedef for convenience
+typedef actionlib::SimpleActionClient<control_msgs::GripperCommandAction> gripper_control_client;
+typedef boost::shared_ptr< gripper_control_client>  gripper_control_client_Ptr;
 
 namespace open_manipulator {
 
@@ -32,12 +39,18 @@ namespace open_manipulator {
     virtual ~ArmTrajController();
 
     void createArmClient(arm_control_client_Ptr& actionClient);
+    
     void waypoints_arm_goal(control_msgs::FollowJointTrajectoryGoal& goal);
 
     void run();
 
     arm_control_client_Ptr ArmClient;
     sensor_msgs::JointState current_joint_state;
+
+    // create the action client
+    // true causes the client to spin its own thread
+    void createGripperClient(gripper_control_client_Ptr& actionClient);
+    gripper_control_client_Ptr GripperClient;
     
 
   protected:
@@ -52,15 +65,17 @@ namespace open_manipulator {
     void start();
     void stop();
 
+    float map_float_range(float s, float a1, float a2, float b1, float b2);
+
     void move_gripper(float gripper_value);
-    void initGripperPublishers();
+    // void initGripperPublishers();
 
     ros::NodeHandle& _nh, _pnh;
     ros::CallbackQueue _cbQueue;
 
     // ROS Topic Publisher
-    ros::Publisher gripper_L_pub_;
-    ros::Publisher gripper_R_pub_;
+    // ros::Publisher gripper_L_pub_;
+    // ros::Publisher gripper_R_pub_;
 
     double _rate;
 
@@ -87,8 +102,9 @@ namespace open_manipulator {
     ROS_INFO_STREAM("The node will operate at maximum " << _rate << " Hz");
 
     this->createArmClient(this->ArmClient);
+    this->createGripperClient(this->GripperClient);
 
-    this->initGripperPublishers();
+    // this->initGripperPublishers();
 
   }
 
@@ -116,6 +132,28 @@ namespace open_manipulator {
       throw std::runtime_error("Error in createArmClient: arm controller action server not available");
 
     ROS_INFO("Creating action client to arm controller ...READY");
+
+  }
+
+  // Create a ROS action client to move gripper
+  void ArmTrajController::createGripperClient(gripper_control_client_Ptr& actionClient)
+  {
+    ROS_INFO("Creating action client to gripper controller ...");
+
+    actionClient.reset( new gripper_control_client("gripper_controller/gripper_cmd") );
+
+    int iterations = 0, max_iterations = 3;
+    // Wait for arm controller action server to come up
+    while( !actionClient->waitForServer(ros::Duration(2.0)) && ros::ok() && iterations < max_iterations )
+    {
+      ROS_DEBUG("Waiting for the gripper_controller server to come up");
+      ++iterations;
+    }
+
+    if ( iterations == max_iterations )
+      throw std::runtime_error("Error in createGripperClient: gripper controller action server not available");
+
+    ROS_INFO("Creating action client to gripper controller ...READY");
 
   }
 
@@ -216,6 +254,7 @@ namespace open_manipulator {
 
     // We fill Data
     control_msgs::FollowJointTrajectoryGoal goal;
+    
 
     ROS_INFO("Start Waypoint goalposCallback");
 
@@ -266,7 +305,8 @@ namespace open_manipulator {
     }
 
     // To be reached 2 second after starting along the trajectory
-    goal.trajectory.points[index].time_from_start = ros::Duration(2.0);
+    float trajectory_duration = 0.05;
+    goal.trajectory.points[index].time_from_start = ros::Duration(trajectory_duration);
 
     ROS_INFO("End Waypoint");
 
@@ -274,7 +314,21 @@ namespace open_manipulator {
     goal.trajectory.header.stamp = ros::Time::now(); // + ros::Duration(1.0);
     this->ArmClient->sendGoal(goal);
 
+    // GRIPPER ACTION CLIENT CALL - Creator: RDaneelOlivaw
+    // Position 7 is for the gripper position = -1.0 is closed, -1.9 is open
+    control_msgs::GripperCommandGoal gripper_goal;
+    float converted_sim_gripper_pos = 0.0;
+    converted_sim_gripper_pos = this->map_float_range(msg->position[6], -1.9, 0.0, -0.02, 0.0);
+    ROS_WARN("converted_sim_gripper_pos==%f", converted_sim_gripper_pos);
+    gripper_goal.command.position = converted_sim_gripper_pos;
+    gripper_goal.command.max_effort = 5.0;
 
+    this->GripperClient->sendGoal(gripper_goal);
+  }
+
+  float ArmTrajController::map_float_range(float s, float a1, float a2, float b1, float b2)
+  {
+      return b1 + (s-a1)*(b2-b1)/(a2-a1);
   }
 
   
@@ -400,19 +454,19 @@ namespace open_manipulator {
   void ArmTrajController::move_gripper(float gripper_value){
 
     std_msgs::Float64 gripper_pos;
-    float min_value = -0.033;
-    float max_value = 0.0;
-    float neutral= min_value / 2.0;
+    float open_value = -0.033;
+    float close_value = -0.01;
+    float neutral= open_value / 2.0;
 
-    ROS_WARN("min_value =>%f", min_value);
-    ROS_WARN("max_value =>%f", max_value);
+    ROS_WARN("open_value =>%f", open_value);
+    ROS_WARN("close_value =>%f", close_value);
     ROS_WARN("neutral =>%f", neutral);
     ROS_WARN("gripper_value =>%f", gripper_value);
 
     if (gripper_value == 1400.0 ){
       // This means close
       ROS_WARN("This means CLOSE =>%f", gripper_value);
-      gripper_pos.data = max_value;
+      gripper_pos.data = close_value;
     }else if (gripper_value == 512.0){
       // This means NEUTRAL
       ROS_WARN("This means NEUTRAL =>%f", gripper_value);
@@ -420,23 +474,29 @@ namespace open_manipulator {
     }else if (gripper_value == 0.0){
       // OtherWise OPEN
       ROS_WARN("This means OPEN =>%f", gripper_value);
-      gripper_pos.data = min_value;
+      gripper_pos.data = open_value;
     }else{
       // NOT SUPPORTED, send neutral by default
       ROS_WARN("This means NOT SUPPORTED =>%f", gripper_value);
       gripper_pos.data = neutral;
     }
 
-    gripper_L_pub_.publish(gripper_pos);
-    gripper_R_pub_.publish(gripper_pos);
+    // GRIPPER ACTION CLIENT CALL - Creator: RDaneelOlivaw
+    // Position 7 is for the gripper position = -1.0 is closed, -1.9 is open
+    control_msgs::GripperCommandGoal gripper_goal;
+    ROS_WARN("Move Gripper converted_sim_gripper_pos==%f", gripper_pos.data);
+    gripper_goal.command.position = gripper_pos.data;
+    gripper_goal.command.max_effort = 5.0;
+
+    this->GripperClient->sendGoal(gripper_goal);
 
   }
 
-  void ArmTrajController::initGripperPublishers()
-  {
-    gripper_L_pub_ = _nh.advertise<std_msgs::Float64>("joint8_position_controller/command", 1);
-    gripper_R_pub_ = _nh.advertise<std_msgs::Float64>("joint9_position_controller/command", 1);
-  }
+  // void ArmTrajController::initGripperPublishers()
+  // {
+  //   gripper_L_pub_ = _nh.advertise<std_msgs::Float64>("joint8_position_controller/command", 1);
+  //   gripper_R_pub_ = _nh.advertise<std_msgs::Float64>("joint9_position_controller/command", 1);
+  // }
 
 
   void ArmTrajController::run()
