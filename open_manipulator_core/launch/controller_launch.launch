@@ -18,6 +18,7 @@
    <param name="profile_velocity"         value="$(arg profile_velocity)"/>
    <param name="profile_acceleration"     value="$(arg profile_acceleration)"/>
    
+   <!-- Este llama a MoveIt (start_joint_state_validator_server) para ver si la posición de los joints están bien -->
    <node name="moveit_position_control" pkg="dynamixel_workbench_controllers" type="moveit_position_control" required="true" output="screen"/>
    
 
@@ -29,6 +30,7 @@
   </include>
 
    <!-- Launch start_joint_state_validator_server -->
+   <!-- Se conecta a MoveIt y comprueba que los joints son correctos -->
   <include file="$(find my_moveit_planner)/launch/start_joint_state_validator_server.launch">
   </include>
 
