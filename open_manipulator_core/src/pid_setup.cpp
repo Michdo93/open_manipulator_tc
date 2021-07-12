@@ -1,32 +1,32 @@
 #include <ros/ros.h>
 
-#include "dynamixel_workbench_msgs/AX.h"
+#include "dynamixel_workbench_msgs_tc/AX.h"
 
-#include "dynamixel_workbench_msgs/RX.h"
+#include "dynamixel_workbench_msgs_tc/RX.h"
 
-#include "dynamixel_workbench_msgs/MX.h"
-#include "dynamixel_workbench_msgs/MXExt.h"
-#include "dynamixel_workbench_msgs/MX2.h"
-#include "dynamixel_workbench_msgs/MX2Ext.h"
+#include "dynamixel_workbench_msgs_tc/MX.h"
+#include "dynamixel_workbench_msgs_tc/MXExt.h"
+#include "dynamixel_workbench_msgs_tc/MX2.h"
+#include "dynamixel_workbench_msgs_tc/MX2Ext.h"
 
-#include "dynamixel_workbench_msgs/EX.h"
+#include "dynamixel_workbench_msgs_tc/EX.h"
 
-#include "dynamixel_workbench_msgs/XL320.h"
-#include "dynamixel_workbench_msgs/XL.h"
+#include "dynamixel_workbench_msgs_tc/XL320.h"
+#include "dynamixel_workbench_msgs_tc/XL.h"
 
-#include "dynamixel_workbench_msgs/XM.h"
-#include "dynamixel_workbench_msgs/XMExt.h"
+#include "dynamixel_workbench_msgs_tc/XM.h"
+#include "dynamixel_workbench_msgs_tc/XMExt.h"
 
-#include "dynamixel_workbench_msgs/XH.h"
+#include "dynamixel_workbench_msgs_tc/XH.h"
 
-#include "dynamixel_workbench_msgs/PRO.h"
-#include "dynamixel_workbench_msgs/PROExt.h"
+#include "dynamixel_workbench_msgs_tc/PRO.h"
+#include "dynamixel_workbench_msgs_tc/PROExt.h"
 
 #include <sensor_msgs/JointState.h>
 
 #include <dynamixel_workbench_toolbox/dynamixel_workbench.h>
-#include <dynamixel_workbench_msgs/DynamixelStateList.h>
-#include <dynamixel_workbench_msgs/JointCommand.h>
+#include <dynamixel_workbench_msgs_tc/DynamixelStateList.h>
+#include <dynamixel_workbench_msgs_tc/JointCommand.h>
 
 int main(int argc, char** argv) {
 

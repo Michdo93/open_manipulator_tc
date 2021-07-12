@@ -25,9 +25,9 @@
 
 #include <sensor_msgs/JointState.h>
 
-#include <dynamixel_workbench_toolbox/dynamixel_workbench.h>
-#include <dynamixel_workbench_msgs/DynamixelStateList.h>
-#include <dynamixel_workbench_msgs/JointCommand.h>
+#include "../../dynamixel-workbench-tc/dynamixel_workbench_toolbox_tc/include/dynamixel_workbench_toolbox_tc/dynamixel_workbench.h"
+#include <dynamixel_workbench_msgs_tc/DynamixelStateList.h>
+#include <dynamixel_workbench_msgs_tc/JointCommand.h>
 
 class DebugPositionControl
 {
@@ -72,8 +72,8 @@ class DebugPositionControl
   void debugDataPublish();
 
   void initServer();
-  bool jointCommandMsgCallback(dynamixel_workbench_msgs::JointCommand::Request &req,
-                               dynamixel_workbench_msgs::JointCommand::Response &res);
+  bool jointCommandMsgCallback(dynamixel_workbench_msgs_tc::JointCommand::Request &req,
+                               dynamixel_workbench_msgs_tc::JointCommand::Response &res);
   void goalJointPositionCallback(const sensor_msgs::JointState::ConstPtr &msg);
 };
 

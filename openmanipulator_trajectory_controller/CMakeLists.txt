@@ -7,7 +7,7 @@ find_package(catkin REQUIRED COMPONENTS
   control_msgs
   trajectory_msgs
   sensor_msgs
-  dynamixel_workbench_msgs
+  dynamixel_workbench_msgs_tc
 )
 
 catkin_package()

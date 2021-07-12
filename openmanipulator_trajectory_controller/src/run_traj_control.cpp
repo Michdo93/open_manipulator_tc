@@ -16,7 +16,7 @@
 #include <std_msgs/String.h>
 #include <std_msgs/Float64.h>
 
-#include <dynamixel_workbench_msgs/JointCommand.h>
+#include <dynamixel_workbench_msgs_tc/JointCommand.h>
 
 #include <actionlib/client/simple_action_client.h>
 #include <actionlib/client/terminal_state.h>
@@ -58,8 +58,8 @@ namespace open_manipulator {
     void goalposCallback(const sensor_msgs::JointState::ConstPtr& msg);
     void jointstatesCallback(const sensor_msgs::JointState::ConstPtr& msg);
 
-    bool jointcommandServiceCallback(dynamixel_workbench_msgs::JointCommand::Request& req, 
-                                    dynamixel_workbench_msgs::JointCommand::Response& res);
+    bool jointcommandServiceCallback(dynamixel_workbench_msgs_tc::JointCommand::Request& req, 
+                                    dynamixel_workbench_msgs_tc::JointCommand::Response& res);
     
 
     void start();
@@ -332,8 +332,8 @@ namespace open_manipulator {
   }
 
   
-  bool ArmTrajController::jointcommandServiceCallback(dynamixel_workbench_msgs::JointCommand::Request &req,
-         dynamixel_workbench_msgs::JointCommand::Response &res)
+  bool ArmTrajController::jointcommandServiceCallback(dynamixel_workbench_msgs_tc::JointCommand::Request &req,
+         dynamixel_workbench_msgs_tc::JointCommand::Response &res)
   {
     /**
     string unit  # rad ( for radians )
