@@ -81,7 +81,7 @@ void DebugPositionControl::initMsg()
 
 void DebugPositionControl::initPublisher()
 {
-  dynamixel_state_list_pub_ = node_handle_.advertise<dynamixel_workbench_msgs_tc::DynamixelStateList>("dynamixel_state", 10);
+  dynamixel_state_list_pub_ = node_handle_.advertise<dynamixel_workbench_msgs::DynamixelStateList>("dynamixel_state", 10);
   joint_states_pub_ = node_handle_.advertise<sensor_msgs::JointState>("joint_states", 10);
   debug_data_pub_ = node_handle_.advertise<open_manipulator_core::DynamixelDebug>("debug_data",10);
 }
@@ -98,8 +98,8 @@ void DebugPositionControl::initServer()
 
 void DebugPositionControl::dynamixelStatePublish()
 {
-  dynamixel_workbench_msgs_tc::DynamixelState     dynamixel_state[dxl_cnt_];
-  dynamixel_workbench_msgs_tc::DynamixelStateList dynamixel_state_list;
+  dynamixel_workbench_msgs::DynamixelState     dynamixel_state[dxl_cnt_];
+  dynamixel_workbench_msgs::DynamixelStateList dynamixel_state_list;
 
   for (int index = 0; index < dxl_cnt_; index++)
   {
@@ -219,8 +219,8 @@ void DebugPositionControl::controlLoop()
   debugDataPublish();
 }
 
-bool DebugPositionControl::jointCommandMsgCallback(dynamixel_workbench_msgs_tc::JointCommand::Request &req,
-                                              dynamixel_workbench_msgs_tc::JointCommand::Response &res)
+bool DebugPositionControl::jointCommandMsgCallback(dynamixel_workbench_msgs::JointCommand::Request &req,
+                                              dynamixel_workbench_msgs::JointCommand::Response &res)
 {
   int32_t goal_position = 0;
   int32_t present_position = 0;

@@ -1,12 +1,12 @@
 #include "open_manipulator_core/gripper_commander.h"
 
-#include "dynamixel_workbench_msgs_tc/JointCommand.h"
+#include "dynamixel_workbench_msgs/JointCommand.h"
 
 
 GripperCommander::GripperCommander() {
    gripper_command_sub = nh_.subscribe("gripper_command", 1, &GripperCommander::onCommand, this);
    joint_state_sub = nh_.subscribe("joint_states", 1, &GripperCommander::onJointState, this);
-   joint_command_client = nh_.serviceClient<dynamixel_workbench_msgs_tc::JointCommand>("joint_command");
+   joint_command_client = nh_.serviceClient<dynamixel_workbench_msgs::JointCommand>("joint_command");
    
    waitTime = ros::Duration(0.2);
    gripperThreshold = 0.001;
@@ -31,7 +31,7 @@ void GripperCommander::onJointState(const sensor_msgs::JointStateConstPtr& msg) 
 
 void GripperCommander::onCommand(const std_msgs::String::ConstPtr& msg) {
 
-   dynamixel_workbench_msgs_tc::JointCommand commandMsg;
+   dynamixel_workbench_msgs::JointCommand commandMsg;
    commandMsg.request.unit = "raw";
    commandMsg.request.id = 7; //Replace 7 with variable
    
